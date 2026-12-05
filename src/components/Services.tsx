@@ -45,10 +45,10 @@ const services = [
 export default function Services({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
   const translations = [
-    { title: 'Web Platforms', description: 'Marketing Website, Customer Portal, Dashboard နဲ့ Custom Web App များကို ရှင်းလင်းမှု၊ Performance နဲ့ Maintainability အတွက် Design ရေးဆွဲ တည်ဆောက်ပေးပါတယ်။', outcome: 'Brand Refresh လုပ်ခြင်း၊ Service အသစ် Launch လုပ်ခြင်းနဲ့ Operation ကို ရှင်းလင်းစွာ မြင်တွေ့လိုခြင်းတို့အတွက် အသင့်တော်ဆုံးပါ။' },
-    { title: 'Mobile Products', description: 'သပ်ရပ်တဲ့ UI/UX Design, လက်တွေ့ကျတဲ့ Architecture နဲ့ Real User များကို အခြေခံတဲ့ Release Plan တို့ပါဝင်တဲ့ Cross-platform Mobile App များ။', outcome: 'Customer App အသစ် Launch လုပ်မယ့် Team များ ဒါမှမဟုတ် Field Operations Tool လိုအပ်သူများအတွက် အကောင်းဆုံးပါ။' },
-    { title: 'Cloud Delivery', description: 'ယုံကြည်စိတ်ချရတဲ့ Launch နဲ့ ရေရှည် Growth ကို ပံ့ပိုးပေးမယ့် Infrastructure Planning, Deployment Pipeline နဲ့ Scalable Hosting setup များ။', outcome: 'Uptime, Deployment ယုံကြည်စိတ်ချရမှုနဲ့ အနာဂတ် Scale လုပ်နိုင်ရေးကို အစောပိုင်းကတည်းက ဦးစားပေးလိုချိန်မှာ အသုံးဝင်ပါတယ်။' },
-    { title: 'Custom Systems', description: 'သင့် Workflow, Reporting လိုအပ်ချက်၊ Integration များနဲ့ သင့် Team ရဲ့ လက်ရှိလုပ်ကိုင်ပုံတို့နဲ့ ကိုက်ညီအောင် ဖန်တီးထားတဲ့ Internal Business Software။', outcome: 'မလိုအပ်တဲ့ ရှုပ်ထွေးမှုများ မတိုးစေဘဲ Manual Process များကို Digital စနစ်သို့ ပြောင်းလဲဖို့ အသင့်တော်ဆုံးပါ။' },
+    { title: 'Web Platforms', description: 'Marketing Website၊ Portal၊ Dashboard နှင့် Custom Web App များကို ရှင်းလင်းမှု၊ စွမ်းဆောင်ရည်နှင့် ရေရှည်ထိန်းသိမ်းရလွယ်ကူမှုတို့အတွက် ဒီဇိုင်းရေးဆွဲ တည်ဆောက်ပေးပါသည်။', outcome: 'Brand ပုံရိပ် အသစ်ပြောင်းခြင်း၊ ဝန်ဆောင်မှုအသစ် မိတ်ဆက်ခြင်းနှင့် လုပ်ငန်းလည်ပတ်မှုကို ရှင်းလင်းစွာ မြင်တွေ့လိုခြင်းတို့အတွက် သင့်လျော်ပါသည်။' },
+    { title: 'Mobile Products', description: 'သပ်ရပ်သော UI/UX ဒီဇိုင်း၊ လက်တွေ့ကျသော Architecture နှင့် အသုံးပြုသူများကို အခြေခံသည့် Release အစီအစဉ်တို့ပါဝင်သော Cross-platform Mobile App များ။', outcome: 'ဖောက်သည်များအတွက် App အသစ် Launch လုပ်မည့်အဖွဲ့များ သို့မဟုတ် ကွင်းဆင်းလုပ်ငန်းသုံး စနစ်လိုအပ်သူများအတွက် သင့်လျော်ပါသည်။' },
+    { title: 'Cloud Delivery', description: 'ယုံကြည်စိတ်ချရသော Launch နှင့် ရေရှည်တိုးတက်မှုကို ပံ့ပိုးပေးမည့် Cloud Infrastructure စီမံခြင်း၊ Deployment Pipeline နှင့် တိုးချဲ့နိုင်သော Hosting ပုံစံများ။', outcome: 'စနစ်မပြတ်တောက်ရေး၊ ယုံကြည်စိတ်ချစွာ Deploy လုပ်နိုင်ရေးနှင့် နောင်တိုးချဲ့နိုင်ရေးကို အစောပိုင်းကတည်းက ဦးစားပေးလိုချိန်တွင် အသုံးဝင်ပါသည်။' },
+    { title: 'Custom Systems', description: 'သင့်လုပ်ငန်း Workflow၊ အစီရင်ခံစာလိုအပ်ချက်၊ စနစ်ချိတ်ဆက်မှုနှင့် သင့်အဖွဲ့၏ လက်ရှိလုပ်ကိုင်ပုံတို့နှင့် ကိုက်ညီအောင် ဖန်တီးထားသော လုပ်ငန်းတွင်းသုံး Software။', outcome: 'မလိုအပ်သော ရှုပ်ထွေးမှုများ မတိုးစေဘဲ လက်ဖြင့်လုပ်ဆောင်နေရသော လုပ်ငန်းစဉ်များကို Digital စနစ်သို့ ပြောင်းလဲရန် သင့်လျော်ပါသည်။' },
   ]
   const localizedServices = services.map((service, index) => my ? { ...service, ...translations[index] } : service)
   return (
@@ -59,18 +59,18 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-end">
           <div>
-            <span className="section-label">{my ? 'Services ဝန်ဆောင်မှုများ' : 'Services'}</span>
+            <span className="section-label">{my ? 'ဝန်ဆောင်မှုများ' : 'Services'}</span>
             <h2 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-              {my ? 'ပိုမိုကောင်းမွန်တဲ့ UX နဲ့ ယုံကြည်စိတ်ချရတဲ့ Execution ကို ပေးစွမ်းနိုင်မယ့် ဝန်ဆောင်မှုများ။' : 'Capabilities that deliver sharper UX and more dependable execution.'}
+              {my ? 'ပိုမိုကောင်းမွန်သော UX နှင့် ယုံကြည်စိတ်ချရသော အကောင်အထည်ဖော်မှုအတွက် ဝန်ဆောင်မှုများ။' : 'Capabilities that deliver sharper UX and more dependable execution.'}
             </h2>
           </div>
 
           <div className="panel-card rounded-xl p-6">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-deep)]">
-              {my ? 'Engagement Approach' : 'Engagement approach'}
+              {my ? 'ပူးပေါင်းဆောင်ရွက်ပုံ' : 'Engagement approach'}
             </p>
             <p className="mt-3 text-sm leading-7 text-[var(--color-muted)] md:text-base">
-              {my ? 'ပြန့်ကျဲနေတဲ့ Requirement များနဲ့ မရှင်းလင်းတဲ့ UI များကနေ စနစ်တကျစီစဉ်ထားပြီး Scalable ဖြစ်ကာ လုပ်ငန်းကို ကောင်းစွာကိုယ်စားပြုနိုင်တဲ့ Software ဆီသို့ ကူးပြောင်းနိုင်အောင် ကူညီပေးပါတယ်။' : <>We help teams move from fragmented requirements and unclear interfaces
+              {my ? 'ပြန့်ကျဲနေသော လိုအပ်ချက်များနှင့် မရှင်းလင်းသော UI များမှ စနစ်တကျစီစဉ်ထားပြီး တိုးချဲ့နိုင်ကာ လုပ်ငန်းကို ကောင်းစွာကိုယ်စားပြုနိုင်သော Software ဆီသို့ ကူးပြောင်းနိုင်အောင် ကူညီပေးပါသည်။' : <>We help teams move from fragmented requirements and unclear interfaces
               toward software that feels deliberate, scalable, and ready to represent
               the business well.</>}
             </p>

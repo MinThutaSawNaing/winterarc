@@ -46,9 +46,9 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
     ...option,
     label: my ? ({ Call: 'ဖုန်းခေါ်ရန်', Email: 'Email' }[option.label] ?? option.label) : option.label,
     description: my ? ({
-      Call: 'ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက် ပြောဆိုပါ',
+      Call: 'ကျွန်ုပ်တို့အဖွဲ့နှင့် တိုက်ရိုက် ပြောဆိုပါ',
       Email: 'အသေးစိတ်အချက်အလက်များကို Email ဖြင့် ပို့ပါ',
-      WhatsApp: 'ချက်ချင်း Chat ဖြင့် ဆွေးနွေးပါ',
+      WhatsApp: 'ချက်ချင်း စတင် ဆွေးနွေးပါ',
     }[option.label] ?? option.description) : option.description,
     href: my && option.label === 'Email'
       ? `mailto:${contactDetails.email}?subject=${encodeURIComponent('Website မှ စုံစမ်းမေးမြန်းခြင်း')}&body=${encodeURIComponent('မင်္ဂလာပါ Winter Arc Myanmar၊')}`
@@ -94,7 +94,7 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
         <button
           type="button"
           onClick={onClose}
-          aria-label={my ? 'Contact Dialog ကို ပိတ်ရန်' : 'Close contact dialog'}
+          aria-label={my ? 'ဆက်သွယ်ရန်ဝင်းဒိုးကို ပိတ်ရန်' : 'Close contact dialog'}
           className="absolute right-4 top-4 rounded-lg border border-white/10 bg-white/[0.06] p-2 text-slate-300 transition-colors hover:bg-white/[0.12] hover:text-white"
         >
           <FontAwesomeIcon icon={faXmark} className="text-sm" />
@@ -109,7 +109,7 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
         </h2>
 
         <p className="mt-2 text-sm leading-7 text-slate-300">
-          {my ? 'အောက်ပါ Contact Method တစ်ခုကို ရွေးချယ်ပါ။ ကျွန်တော်တို့ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမယ်။' : "Select a contact method below and we'll get back to you promptly."}
+          {my ? 'အောက်ပါ ဆက်သွယ်ရန်နည်းလမ်းတစ်ခုကို ရွေးချယ်ပါ။ ကျွန်ုပ်တို့ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပါမည်။' : "Select a contact method below and we'll get back to you promptly."}
         </p>
 
         <div className="mt-6 grid gap-3">

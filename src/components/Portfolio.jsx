@@ -36,23 +36,23 @@ export default function Portfolio({ locale = 'en' }) {
     {
       title: 'AIaaS',
       category: 'AI Solution',
-      description: 'ထပ်တလဲလဲ လုပ်ရတဲ့ Manual အလုပ်များကို လျှော့ချပေးပြီး UX ရှင်းလင်းကာ ယုံကြည်စိတ်ချရတဲ့ Automation နဲ့ AI Workflow များ။',
-      focus: 'Operational Efficiency နဲ့ ဆုံးဖြတ်ချက်ချရာမှာ ပိုမိုကောင်းမွန်တဲ့ Decision Support ရရှိဖို့ Design ဆွဲထားပါတယ်။',
-      tech: ['Python', 'AWS', 'API integration'],
+      description: 'ထပ်တလဲလဲ လုပ်ဆောင်ရသော အလုပ်များကို လျှော့ချပေးပြီး UX ရှင်းလင်းကာ ယုံကြည်စိတ်ချရသော Automation နှင့် AI Workflow များ။',
+      focus: 'လုပ်ငန်းထိရောက်မှုနှင့် ဆုံးဖြတ်ချက်ချရာတွင် ပိုမိုကောင်းမွန်သော အထောက်အကူ ရရှိစေရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      tech: ['Python', 'AWS', 'API Integration'],
     },
     {
       title: 'SaaS',
       category: 'Software Platform',
-      description: 'စနစ်တကျ ဖွဲ့စည်းထားတဲ့ Dashboard များ၊ Account Management နဲ့ Growth ကို ပံ့ပိုးပေးမယ့် UX System တို့ပါဝင်တဲ့ Subscription-ready Product များ။',
-      focus: 'User Onboarding ချောမွေ့စေဖို့နဲ့ Scalable Product Delivery အတွက် Design ဆွဲထားပါတယ်။',
+      description: 'စနစ်တကျ ဖွဲ့စည်းထားသော Dashboard များ၊ အကောင့်စီမံခန့်ခွဲမှုနှင့် တိုးတက်မှုကို ပံ့ပိုးသော UX စနစ်တို့ ပါဝင်သည့် Subscription-ready ထုတ်ကုန်အခြေခံစနစ်များ။',
+      focus: 'အသုံးပြုသူအသစ်များ Onboarding ချောမွေ့စေရန်နှင့် တိုးချဲ့နိုင်သော ထုတ်ကုန်များ ပေးအပ်နိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
       tech: ['Next.js', 'Node.js', 'Docker'],
     },
     {
       title: 'Cloud Migration Platform',
       category: 'Cloud Solution',
-      description: 'Technical ပြောင်းလဲမှုများကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်ကူစေဖို့ Design ဆွဲထားတဲ့ Modernization Workflow နဲ့ Cloud Planning များ။',
-      focus: 'ရှုပ်ထွေးတဲ့ System Migration များကို Disruption မရှိဘဲ ရှင်းလင်းစွာ စီမံနိုင်ဖို့ Design ဆွဲထားပါတယ်။',
-      tech: ['AWS', 'Docker', 'Cloud architecture'],
+      description: 'နည်းပညာပြောင်းလဲမှုကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်ကူစေရန် ဒီဇိုင်းရေးဆွဲထားသော စနစ်အဆင့်မြှင့်တင်ရေး Workflow များနှင့် Cloud အစီအစဉ်များ။',
+      focus: 'ရှုပ်ထွေးသော စနစ်ပြောင်းရွှေ့မှုများကို အနှောင့်အယှက်နည်းပါးစွာဖြင့် ရှင်းလင်းစွာ စီမံနိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      tech: ['AWS', 'Docker', 'Cloud Architecture'],
     },
   ]
   const localizedProjects = projects.map((project, index) => my ? { ...project, ...translations[index] } : project)
@@ -63,12 +63,12 @@ export default function Portfolio({ locale = 'en' }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 md:max-w-3xl">
-          <span className="section-label">{my ? 'Solution Examples' : 'Solution Examples'}</span>
+          <span className="section-label">{my ? 'ဖြေရှင်းချက် နမူနာများ' : 'Solution Examples'}</span>
           <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-            {my ? 'Feature များ ထည့်ပေးရုံသာမက Business Clarity ကို အခြေခံပြီး တည်ဆောက်ထားတဲ့ Digital Product များ။' : 'Digital products shaped around business clarity, not just feature delivery.'}
+            {my ? 'Feature များ ထည့်သွင်းရုံသာမက လုပ်ငန်းလိုအပ်ချက်ကို ရှင်းလင်းစွာ အခြေခံတည်ဆောက်ထားသော Digital ထုတ်ကုန်များ။' : 'Digital products shaped around business clarity, not just feature delivery.'}
           </h2>
           <p className="text-sm leading-7 text-[var(--color-muted)] md:text-base">
-            {my ? 'ဒါတွေက Solution နမူနာများသာဖြစ်ပြီး Published Client Case Study များ မဟုတ်ပါ။ သက်ဆိုင်ရာ Demo များနဲ့ ခွင့်ပြုချက်ဖြင့် ပြသနိုင်တဲ့ Project များအကြောင်း ကျွန်တော်တို့နဲ့ ဆွေးနွေးနိုင်ပါတယ်။' : <>Illustrative solution areas, not published client case studies. Talk to us
+            {my ? 'ဤအရာများသည် ဖြေရှင်းချက်နယ်ပယ် နမူနာများသာဖြစ်ပြီး ထုတ်ပြန်ထားသော Client Case Study များ မဟုတ်ပါ။ သက်ဆိုင်ရာ Demo များနှင့် ခွင့်ပြုချက်ဖြင့် မျှဝေနိုင်သော လုပ်ဆောင်မှုများအကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးနိုင်ပါသည်။' : <>Illustrative solution areas, not published client case studies. Talk to us
             about relevant demonstrations and the work we can share with permission.</>}
           </p>
         </div>

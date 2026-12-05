@@ -217,7 +217,7 @@ export default function SpinningGlobe({
       role="group"
       aria-label={locale === 'my' ? 'Winter Arc Myanmar ၏ နိုင်ငံတကာချိတ်ဆက်မှုကို ပြသသည့် လှည့်ကြည့်နိုင်သော ကမ္ဘာလုံး' : 'Interactive globe showing Winter Arc Myanmar global reach'}
     >
-      <p className="customer-globe__hint">{locale === 'my' ? 'Drag ဆွဲပြီး လေ့လာကြည့်ပါ' : 'Drag to explore'}</p>
+      <p className="customer-globe__hint">{locale === 'my' ? 'ဆွဲရွှေ့၍ လေ့လာကြည့်ပါ' : 'Drag to explore'}</p>
 
       <div
         ref={shellRef}
@@ -231,9 +231,9 @@ export default function SpinningGlobe({
       </div>
 
       <div className="customer-globe__info">
-        <p className="customer-globe__eyebrow">{locale === 'my' ? 'Global Network' : 'Global Network'}</p>
+        <p className="customer-globe__eyebrow">{locale === 'my' ? 'နိုင်ငံတကာ ကွန်ရက်' : 'Global Network'}</p>
         <p className="customer-globe__title">
-          {locale === 'my' ? 'ကမ္ဘာတစ်ဝန်းရှိ Partner များကို ဝန်ဆောင်မှုပေးနေတဲ့ မြန်မာနိုင်ငံအခြေစိုက် Team များ' : 'Myanmar-based teams serving partners worldwide'}
+          {locale === 'my' ? 'ကမ္ဘာတစ်ဝန်းရှိ မိတ်ဖက်များကို ဝန်ဆောင်မှုပေးသည့် မြန်မာနိုင်ငံအခြေစိုက် အဖွဲ့များ' : 'Myanmar-based teams serving partners worldwide'}
         </p>
       </div>
     </div>

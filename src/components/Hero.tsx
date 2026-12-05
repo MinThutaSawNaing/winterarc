@@ -18,15 +18,15 @@ const metrics = [
 export default function Hero({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
   const localizedHighlights = my ? [
-    'Customer များကို ဦးစားပေး တည်ဆောက်ထားတဲ့ Website များ',
-    'သင့် Business Workflow နဲ့ ကိုက်ညီတဲ့ Software',
-    'Idea ကနေ Launch အထိ ရှင်းလင်းတဲ့ Roadmap',
+    'ဖောက်သည်များကို ဦးစားပေး တည်ဆောက်ထားသော Website များ',
+    'သင့်လုပ်ငန်း Workflow နှင့် ကိုက်ညီသော Software',
+    'စိတ်ကူးမှ Launch အထိ ရှင်းလင်းသော လမ်းကြောင်း',
   ] : highlights
   const localizedMetrics = my ? [
-    { value: 'Web & Mobile', label: 'Customer များ တိုက်ရိုက်အသုံးပြုမယ့် Digital Experience များ' },
-    { value: 'Custom Software', label: 'နေ့စဉ် Operation များအတွက် Business Tools' },
-    { value: 'Design to Delivery', label: 'UI/UX, Engineering နဲ့ Launch Plan အပြည့်အစုံ' },
-    { value: 'Yangon, Myanmar', label: 'ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက် ဆွေးနွေးပါ' },
+    { value: 'Web & Mobile', label: 'ဖောက်သည်များ တိုက်ရိုက်အသုံးပြုမည့် Digital အတွေ့အကြုံများ' },
+    { value: 'Custom Software', label: 'နေ့စဉ်လုပ်ငန်းလည်ပတ်မှုအတွက် စနစ်များ' },
+    { value: 'Design မှ Delivery အထိ', label: 'UI/UX၊ Engineering နှင့် Launch အစီအစဉ်' },
+    { value: 'ရန်ကုန်၊ မြန်မာ', label: 'ကျွန်ုပ်တို့အဖွဲ့နှင့် တိုက်ရိုက် ဆွေးနွေးပါ' },
   ] : metrics
   return (
     <section
@@ -46,13 +46,13 @@ export default function Hero({ locale = 'en' }: { locale?: Locale }) {
 
             <Reveal delay={0.06}>
               <h1 className="mt-6 max-w-4xl text-4xl font-bold leading-[1.12] tracking-[-0.04em] text-[var(--color-ink)] sm:text-5xl lg:text-6xl">
-                {my ? 'သင့်လုပ်ငန်းကို ' : 'Software that makes '}<span className="text-[var(--color-brand)]">{my ? 'ပိုမိုလွယ်ကူစေမယ့် Software။' : 'business simpler.'}</span>
+                {my ? 'သင့်လုပ်ငန်းကို ' : 'Software that makes '}<span className="text-[var(--color-brand)]">{my ? 'ပိုမိုလွယ်ကူစေသော Software။' : 'business simpler.'}</span>
               </h1>
             </Reveal>
 
             <Reveal delay={0.1}>
               <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--color-muted)] sm:text-base">
-                {my ? 'မြန်မာနိုင်ငံရှိ လုပ်ငန်းများအတွက် Website, Mobile App နဲ့ Custom Software များကို Design ရေးဆွဲပြီး တည်ဆောက်ပေးပါတယ်။ Idea အသစ်တစ်ခု ဒါမှမဟုတ် အချိန်ကုန်နေတဲ့ Manual Workflow တစ်ခုကို သင့် Team နဲ့ Customer များ ယုံကြည်စိတ်ချစွာ အသုံးပြုနိုင်မယ့် Digital Experience အဖြစ် ပြောင်းလဲပေးပါတယ်။' : <>We design and develop websites, mobile apps and custom software for
+                {my ? 'မြန်မာနိုင်ငံရှိ လုပ်ငန်းများအတွက် Website၊ Mobile App နှင့် Custom Software များကို ဒီဇိုင်းရေးဆွဲ တည်ဆောက်ပေးပါသည်။ စိတ်ကူးအသစ်တစ်ခု သို့မဟုတ် အချိန်ကုန်နေသော လုပ်ငန်းစဉ်တစ်ခုကို သင့်အဖွဲ့နှင့် ဖောက်သည်များ ယုံကြည်စိတ်ချစွာ အသုံးပြုနိုင်သော Digital အတွေ့အကြုံအဖြစ် ပြောင်းလဲပေးပါသည်။' : <>We design and develop websites, mobile apps and custom software for
                 businesses in Myanmar. Turn a new idea or a time-consuming workflow
                 into a digital experience your team and customers can use with confidence.</>}
               </p>
@@ -64,17 +64,17 @@ export default function Hero({ locale = 'en' }: { locale?: Locale }) {
                   href="#contact"
                   className="inline-flex items-center justify-center rounded-lg bg-[var(--color-brand)] px-6 py-3 text-sm font-semibold text-white shadow-[0_1px_3px_rgba(0,0,0,0.08)] transition hover:-translate-y-0.5 hover:bg-[var(--color-brand-deep)] hover:shadow-[0_4px_6px_rgba(37,99,235,0.18)]"
                 >
-                  {my ? 'သင့် Project အကြောင်း ဆွေးနွေးပါ' : 'Discuss Your Project'}
+                  {my ? 'သင့်ပရောဂျက်အကြောင်း ဆွေးနွေးပါ' : 'Discuss Your Project'}
                 </a>
                 <a
                   href="#portfolio"
                   className="inline-flex items-center justify-center rounded-lg border border-[var(--color-line)] bg-white px-6 py-3 text-sm font-semibold text-[var(--color-ink)] shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:bg-[var(--color-bg-alt)]"
                 >
-                  {my ? 'ကျွန်တော်တို့ရဲ့ Work များကို ကြည့်ပါ' : 'View Our Work'}
+                  {my ? 'ကျွန်ုပ်တို့၏ လက်ရာများကို ကြည့်ပါ' : 'View Our Work'}
                 </a>
               </div>
               <p className="mt-4 text-xs leading-6 text-[var(--color-muted)]">
-                {my ? 'သင့်လိုအပ်ချက်ကို ပြောပြပါ။ Project မစတင်မီ Scope, Timeline နဲ့ Pricing ကို ရှင်းရှင်းလင်းလင်း သဘောတူညီထားမှာဖြစ်ပါတယ်။' : 'Tell us what you need. Scope, timeline and pricing are agreed before project work begins.'}
+                {my ? 'သင့်လိုအပ်ချက်ကို ပြောပြပါ။ ပရောဂျက်မစတင်မီ Scope၊ Timeline နှင့် ကုန်ကျစရိတ်တို့ကို ရှင်းလင်းစွာ သဘောတူညီထားမည်ဖြစ်ပါသည်။' : 'Tell us what you need. Scope, timeline and pricing are agreed before project work begins.'}
               </p>
             </Reveal>
 
@@ -95,10 +95,10 @@ export default function Hero({ locale = 'en' }: { locale?: Locale }) {
             <Reveal>
               <div className="mb-5">
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-brand)]">
-                  {my ? 'ကျွန်တော်တို့၏ Client များ' : 'Our Customers'}
+                  {my ? 'ကျွန်ုပ်တို့၏ ဖောက်သည်များ' : 'Our Customers'}
                 </p>
                 <p className="mt-2 text-base font-semibold leading-6 tracking-[-0.01em] text-[var(--color-ink)] sm:text-lg">
-                  {my ? 'Clinic, Fitness နဲ့ Enterprise Team များအထိ လက်တွေ့ ပူးပေါင်းဆောင်ရွက်မှုများ။' : 'Real partnerships across clinics, fitness, and enterprise teams.'}
+                  {my ? 'ဆေးခန်း၊ Fitness နှင့် စီးပွားရေးလုပ်ငန်း နယ်ပယ်အသီးသီးမှ မိတ်ဖက်များနှင့် လက်တွေ့ ပူးပေါင်းဆောင်ရွက်မှုများ။' : 'Real partnerships across clinics, fitness, and enterprise teams.'}
                 </p>
               </div>
             </Reveal>

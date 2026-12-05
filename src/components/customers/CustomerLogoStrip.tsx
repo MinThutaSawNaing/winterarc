@@ -129,7 +129,7 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
       onPointerCancel={releaseWall}
     >
       <Reveal>
-        <p className="customer-logo-strip__label">{locale === 'my' ? 'ကျွန်တော်တို့ကို ယုံကြည်တဲ့ Brand များ' : 'Trusted by'}</p>
+        <p className="customer-logo-strip__label">{locale === 'my' ? 'ကျွန်ုပ်တို့ကို ယုံကြည်သည့် လုပ်ငန်းများ' : 'Trusted by'}</p>
       </Reveal>
 
       <StaggerReveal
@@ -161,7 +161,7 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
             style={{ ['--tile-order' as string]: clients.length }}
           >
             <span className="customer-logo-strip__more-count">50+</span>
-            <span className="customer-logo-strip__more-label">{locale === 'my' ? 'အခြား Client များ' : 'more clients'}</span>
+            <span className="customer-logo-strip__more-label">{locale === 'my' ? 'အခြားဖောက်သည်များ' : 'more clients'}</span>
           </div>
         </StaggerItem>
       </StaggerReveal>

@@ -46,11 +46,11 @@ const defaultCustomerSlides: Slide[] = [
 const burmeseCustomerSlides: Slide[] = defaultCustomerSlides.map((slide, index) => ({
   ...slide,
   ...[
-    { alt: 'My Dentist Premium Dental Center နှင့် Winter Arc Myanmar တို့၏ Partnership', caption: 'Premium Dental Center' },
-    { alt: 'Client Partnership Handshake', title: 'Client Success', caption: 'ယုံကြည်စိတ်ချရသော Delivery Partnership' },
-    { alt: 'Unity Fitness နှင့် Winter Arc Myanmar တို့၏ Certificate ပေးအပ်ခြင်း', caption: 'Certificate of Delivery' },
-    { alt: 'Leox Group of Companies ရုံးတွင် Winter Arc Myanmar နှင့် Partnership Handshake', caption: 'Partnership Handshake' },
-    { alt: 'ACT Dental Center ဆေးခန်းသို့ Winter Arc Myanmar ၏ Partnership Visit', caption: 'Clinic Partnership Visit' },
+    { alt: 'My Dentist Premium Dental Center နှင့် Winter Arc Myanmar တို့၏ ပူးပေါင်းဆောင်ရွက်မှု', caption: 'Premium Dental Center' },
+    { alt: 'ဖောက်သည်နှင့် မိတ်ဖက်ပူးပေါင်းမှုအထိမ်းအမှတ် လက်ဆွဲနှုတ်ဆက်ခြင်း', title: 'ဖောက်သည်များ၏ အောင်မြင်မှု', caption: 'ယုံကြည်စိတ်ချရသော မိတ်ဖက်ပူးပေါင်းမှု' },
+    { alt: 'Unity Fitness နှင့် Winter Arc Myanmar တို့၏ အသိအမှတ်ပြုလက်မှတ် ပေးအပ်ခြင်း', caption: 'လုပ်ငန်းပြီးစီးမှု အသိအမှတ်ပြုလက်မှတ်' },
+    { alt: 'Leox Group of Companies ရုံးတွင် Winter Arc Myanmar နှင့် မိတ်ဖက်ပူးပေါင်းမှုအထိမ်းအမှတ် လက်ဆွဲနှုတ်ဆက်ခြင်း', caption: 'မိတ်ဖက်ပူးပေါင်းမှု လက်ဆွဲနှုတ်ဆက်ခြင်း' },
+    { alt: 'ACT Dental Center ဆေးခန်းသို့ Winter Arc Myanmar ၏ မိတ်ဖက်တွေ့ဆုံရေး ခရီးစဉ်', caption: 'မိတ်ဖက်ဆေးခန်းသို့ သွားရောက်တွေ့ဆုံခြင်း' },
   ][index],
 }))
 
@@ -182,7 +182,7 @@ export function ThreeDImageCarousel({
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       role="region"
-      aria-label={locale === 'my' ? 'Client Partner Gallery' : 'Customer partner gallery'}
+      aria-label={locale === 'my' ? 'ဖောက်သည် မိတ်ဖက်များ၏ ဓာတ်ပုံပြခန်း' : 'Customer partner gallery'}
       tabIndex={0}
     >
       <div className="cascade-slider_slides">

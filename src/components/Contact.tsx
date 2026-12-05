@@ -64,13 +64,13 @@ export default function Contact({ locale = 'en' }: { locale?: Locale }) {
     label: my ? ({ Email: 'Email', Phone: 'ဖုန်း', Location: 'တည်နေရာ' }[method.label] ?? method.label) : method.label,
     value: my && method.label === 'Location' ? 'အင်းစိန်၊ ရန်ကုန်၊ မြန်မာ 11011' : method.value,
     href: my && method.label === 'Email'
-      ? `mailto:${contactDetails.email}?subject=${encodeURIComponent('Project အကြောင်း စုံစမ်းမေးမြန်းခြင်း')}`
+      ? `mailto:${contactDetails.email}?subject=${encodeURIComponent('ပရောဂျက်အကြောင်း စုံစမ်းမေးမြန်းခြင်း')}`
       : method.href,
   }))
   const points = my ? [
-    'သင့် Business Goal များနဲ့ User လိုအပ်ချက်များ',
-    'Timeline, Project Scope နဲ့ Delivery Risk များ',
-    'Idea ကနေ Launch အထိ လက်တွေ့အကျဆုံး Roadmap',
+    'သင့်လုပ်ငန်းရည်မှန်းချက်များနှင့် အသုံးပြုသူလိုအပ်ချက်များ',
+    'Timeline၊ Scope နှင့် အကောင်အထည်ဖော်မှုဆိုင်ရာ အချက်များ',
+    'စိတ်ကူးမှ Launch အထိ လက်တွေ့အကျဆုံး လမ်းကြောင်း',
   ] : conversationPoints
   return (
     <section
@@ -89,7 +89,7 @@ export default function Contact({ locale = 'en' }: { locale?: Locale }) {
             </h2>
 
             <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-              {my ? 'Project Inquiry, Product Planning, Redesign ဒါမှမဟုတ် Technical Support အတွက် ဆက်သွယ်နိုင်ပါတယ်။ နောက်တစ်ဆင့်အတွက် လုပ်ဆောင်ရမယ့်အရာများကို ရှင်းလင်းပြီး လက်တွေ့ဆက်လက်ဆောင်ရွက်နိုင်အောင် ကူညီပေးပါတယ်။' : 'Reach out for project inquiries, product planning, redesign work, or support discussions. We aim to make the next step feel clear, practical, and easy to act on.'}
+              {my ? 'ပရောဂျက် စုံစမ်းမေးမြန်းမှု၊ ထုတ်ကုန်စီမံကိန်း ရေးဆွဲမှု၊ Website Redesign သို့မဟုတ် နည်းပညာပံ့ပိုးမှုတို့အတွက် ဆက်သွယ်နိုင်ပါသည်။ နောက်တစ်ဆင့်အတွက် လုပ်ဆောင်ရမည့်အရာများကို ရှင်းလင်းပြီး လက်တွေ့ဆက်လက်ဆောင်ရွက်နိုင်အောင် ကူညီပေးပါသည်။' : 'Reach out for project inquiries, product planning, redesign work, or support discussions. We aim to make the next step feel clear, practical, and easy to act on.'}
             </p>
 
             <div className="mt-8 rounded-xl border border-white/8 bg-white/[0.04] p-6">
@@ -98,7 +98,7 @@ export default function Contact({ locale = 'en' }: { locale?: Locale }) {
                   <FontAwesomeIcon icon={faBuilding} />
                 </div>
                 <div>
-                  <p className="text-sm text-slate-300">{my ? 'သင့် Project အတွက် ဆက်သွယ်ရန်' : 'Your project contact'}</p>
+                  <p className="text-sm text-slate-300">{my ? 'သင့်ပရောဂျက်အတွက် ဆက်သွယ်ရန်' : 'Your project contact'}</p>
                   <p className="mt-1 text-base font-bold text-white">
                     Winter Arc Myanmar
                   </p>
@@ -155,8 +155,8 @@ export default function Contact({ locale = 'en' }: { locale?: Locale }) {
           </div>
         </div>
         <p className="mt-8 max-w-3xl text-sm leading-7 text-[var(--color-muted)]">
-          {my ? 'စတင်ဖို့ သင့် Goal များ၊ လိုအပ်တဲ့ Feature များနဲ့ မျှော်မှန်း Timeline ကို မျှဝေပေးပါ။ Password များ၊ ငွေရေးကြေးရေး အချက်အလက်များ ဒါမှမဟုတ် Patient Record များကို မပို့ပါနှင့်။ External Contact Service များမှာ ၎င်းတို့ရဲ့ ကိုယ်ပိုင် Privacy Practice များ ရှိပါတယ်။ ကျွန်တော်တို့ရဲ့ ' : "To get started, share your goals, the features you need and your preferred timeline. Please don't send passwords, financial details or patient records. External contact services have their own privacy practices. Read our "}
-          <a href={`/${locale}/privacy`} className="font-semibold text-[var(--color-brand-deep)] underline underline-offset-4">{my ? 'Privacy Policy' : 'Privacy Policy'}</a>{my ? ' ကို ဖတ်ရှုနိုင်ပါတယ်။' : '.'}
+          {my ? 'စတင်ရန် သင့်ရည်မှန်းချက်များ၊ လိုအပ်သော Feature များနှင့် မျှော်မှန်း Timeline ကို မျှဝေပေးပါ။ Password များ၊ ငွေရေးကြေးရေး အချက်အလက်များ သို့မဟုတ် လူနာမှတ်တမ်းများကို မပို့ပါနှင့်။ ပြင်ပ ဆက်သွယ်ရေးဝန်ဆောင်မှုများတွင် ၎င်းတို့၏ သီးခြားကိုယ်ရေးအချက်အလက် မူဝါဒများ ရှိပါသည်။ ကျွန်ုပ်တို့၏ ' : "To get started, share your goals, the features you need and your preferred timeline. Please don't send passwords, financial details or patient records. External contact services have their own privacy practices. Read our "}
+          <a href={`/${locale}/privacy`} className="font-semibold text-[var(--color-brand-deep)] underline underline-offset-4">{my ? 'ကိုယ်ရေးအချက်အလက် မူဝါဒ' : 'Privacy Policy'}</a>{my ? 'ကို ဖတ်ရှုပါ။' : '.'}
         </p>
       </div>
     </section>

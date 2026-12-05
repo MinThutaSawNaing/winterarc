@@ -22,7 +22,7 @@ export const localizedSite = {
     description: 'Web development, mobile apps, cloud solutions and custom business software from Winter Arc Myanmar in Yangon. Explore our services and discuss your project.',
   },
   my: {
-    title: 'မြန်မာနိုင်ငံအတွက် Web & Software Development ဝန်ဆောင်မှု | Winter Arc Myanmar',
-    description: 'ရန်ကုန်အခြေစိုက် Winter Arc Myanmar မှ Website, Mobile App, Cloud Solutions နှင့် Custom Software များ ဖန်တီးပေးပါသည်။ သင့် Project အတွက် ဆက်သွယ်ဆွေးနွေးနိုင်ပါသည်။',
+    title: 'မြန်မာနိုင်ငံအတွက် Website နှင့် Software ဖန်တီးရေးဝန်ဆောင်မှု | Winter Arc Myanmar',
+    description: 'ရန်ကုန်အခြေစိုက် Winter Arc Myanmar မှ Website၊ Mobile App၊ Cloud ဝန်ဆောင်မှုနှင့် လုပ်ငန်းသုံး Custom Software များကို ဖန်တီးပေးပါသည်။ သင့်ပရောဂျက်အတွက် ဆက်သွယ်ဆွေးနွေးနိုင်ပါသည်။',
   },
 }

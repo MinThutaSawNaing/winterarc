@@ -180,7 +180,7 @@ export default function MobileNav({
         >
           <motion.button
             type="button"
-            aria-label={locale === 'my' ? 'Menu ပိတ်ရန်' : 'Close navigation menu'}
+            aria-label={locale === 'my' ? 'မီနူးပိတ်ရန်' : 'Close navigation menu'}
             onClick={onClose}
             className="header-mobile-backdrop absolute inset-0 z-0"
             initial={reduceMotion ? false : 'hidden'}
@@ -191,7 +191,7 @@ export default function MobileNav({
 
           <motion.nav
             id={navId}
-            aria-label={locale === 'my' ? 'အဓိက Navigation' : 'Primary'}
+            aria-label={locale === 'my' ? 'အဓိက မီနူး' : 'Primary'}
             role="dialog"
             aria-modal="true"
             className="header-mobile-panel relative z-10 mx-2 mb-2 flex min-h-0 flex-1 flex-col overflow-hidden sm:mx-3"
@@ -203,7 +203,7 @@ export default function MobileNav({
             <div className="header-mobile-panel__header flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
               <div>
                 <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[var(--color-muted)]">
-                  {locale === 'my' ? 'Navigation' : 'Navigation'}
+                  {locale === 'my' ? 'မီနူး' : 'Navigation'}
                 </p>
                 <p className="mt-0.5 text-sm font-semibold text-[var(--color-ink)]">
                   Winter Arc Myanmar
@@ -286,7 +286,7 @@ export default function MobileNav({
               variants={footerVariants}
             >
               <p className="mb-3 text-center text-[0.68rem] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)]">
-                {locale === 'my' ? 'Project တစ်ခု စတင်ဖို့ အသင့်ဖြစ်ပြီလား?' : 'Ready to start a project?'}
+                {locale === 'my' ? 'ပရောဂျက်တစ်ခု စတင်ရန် အသင့်ဖြစ်ပြီလား။' : 'Ready to start a project?'}
               </p>
               <button
                 type="button"
@@ -294,7 +294,7 @@ export default function MobileNav({
                 className="header-cta w-full justify-center py-3.5 text-sm"
               >
                 <CalendarIcon />
-                {locale === 'my' ? 'Call ဖြင့် ဆွေးနွေးရန်' : 'Book a Call'}
+                {locale === 'my' ? 'ဖုန်းဖြင့် ဆွေးနွေးရန် အချိန်ညှိပါ' : 'Book a Call'}
               </button>
             </motion.div>
           </motion.nav>
