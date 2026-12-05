@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
-import LanguageSwitcher from '@/components/LanguageSwitcher'
+import Header from '@/components/Header'
 import { getServices } from '@/lib/services'
 import { isLocale, languageAlternates, localizedPath } from '@/lib/i18n'
 import { siteName, siteUrl } from '@/lib/site'
@@ -76,22 +76,9 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
 
   return (
     <>
-      <header className="relative z-10 border-b border-[var(--color-line)] bg-[var(--color-panel)]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 sm:px-6 lg:px-8">
-          <Link href={localizedPath(locale, '/')} className="inline-flex min-h-11 items-center gap-3 rounded-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand)]">
-            <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--color-brand)] text-sm text-white">W</span>
-            {siteName}
-          </Link>
-          <nav aria-label={t('Primary', 'အဓိကလမ်းညွှန်')} className="flex flex-wrap items-center gap-1 text-sm font-semibold sm:gap-3">
-            <Link href={localizedPath(locale, '/')} className="inline-flex min-h-11 items-center rounded-lg px-3 text-[var(--color-muted)] hover:bg-[var(--color-bg-alt)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]">{t('Home', 'ပင်မစာမျက်နှာ')}</Link>
-            <Link href={localizedPath(locale, '/services')} aria-current="page" className="inline-flex min-h-11 items-center rounded-lg bg-[var(--color-brand-soft)] px-3 text-[var(--color-brand-deep)] focus-visible:outline-2 focus-visible:outline-[var(--color-brand)]">{t('Services', 'ဝန်ဆောင်မှုများ')}</Link>
-            <Link href={localizedPath(locale, '/#contact')} className="inline-flex min-h-11 items-center rounded-lg bg-[var(--color-brand)] px-4 text-white transition-colors hover:bg-[var(--color-brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand)]">{t('Contact', 'ဆက်သွယ်ရန်')}</Link>
-            <LanguageSwitcher locale={locale} />
-          </nav>
-        </div>
-      </header>
+      <Header locale={locale} />
 
-      <main id="main-content" className="relative bg-[var(--color-bg)]">
+      <main id="main-content" className="relative bg-[var(--color-bg)] pt-16">
         <script
           id="services-schema"
           type="application/ld+json"

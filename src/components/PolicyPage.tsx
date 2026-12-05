@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
-import LanguageSwitcher from '@/components/LanguageSwitcher'
+import Header from '@/components/Header'
 import { languageAlternates, localizedPath, type Locale } from '@/lib/i18n'
 import { contactDetails, siteName, siteUrl } from '@/lib/site'
 
@@ -64,24 +64,9 @@ export default function PolicyPage({
 }) {
   return (
     <>
-      <header className="border-b border-slate-200 bg-white">
-        <nav
-          aria-label={locale === 'my' ? 'မူဝါဒစာမျက်နှာ လမ်းညွှန်မီနူး' : 'Policy page navigation'}
-          className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6"
-        >
-          <Link href={localizedPath(locale, '/')} className="font-bold text-slate-900 hover:underline">
-            {siteName}
-          </Link>
-          <div className="flex flex-wrap items-center gap-4">
-            <Link href={localizedPath(locale, '/#contact')} className="text-sm font-semibold text-blue-700 hover:underline">
-              {locale === 'my' ? 'ဆက်သွယ်ရန်' : 'Contact'}
-            </Link>
-            <LanguageSwitcher locale={locale} />
-          </div>
-        </nav>
-      </header>
+      <Header locale={locale} />
 
-      <main id="main-content" className="mx-auto max-w-5xl px-4 py-12 sm:px-6 md:py-16">
+      <main id="main-content" className="mx-auto max-w-5xl px-4 pb-12 pt-28 sm:px-6 md:pb-16 md:pt-32">
         <article aria-labelledby="policy-title">
           <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
             {locale === 'my' ? 'ဝက်ဘ်ဆိုက် မူဝါဒများ' : 'Website policies'}

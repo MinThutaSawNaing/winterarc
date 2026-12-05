@@ -1,13 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import '@/components/poweredByWinterArcAnimation/poweredByWinterArcAnimation.css'
 import { LOLI_OPEN_EVENT } from '@/lib/loli-config'
 import ContactModal from '@/components/ContactModal'
 import MobileNav, { AnimatedMenuIcon } from '@/components/MobileNav'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
-import type { Locale } from '@/lib/i18n'
+import { localizedPath, type Locale } from '@/lib/i18n'
 
 const navItems = [
   { name: 'Home', href: '#home' },
@@ -36,10 +38,13 @@ function CalendarIcon() {
 
 export default function Header({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
+  const pathname = usePathname()
+  const homePath = localizedPath(locale, '/')
+  const isHomePage = pathname === homePath || pathname === `${homePath}/`
   const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်ုပ်တို့အကြောင်း', 'လုပ်ငန်းစဉ်', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState('home')
+  const [activeSection, setActiveSection] = useState(isHomePage ? 'home' : '')
   const [contactModalOpen, setContactModalOpen] = useState(false)
   const mobileNavId = 'primary-navigation'
 
@@ -94,6 +99,11 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   }, [])
 
   const scrollToSection = (href: string) => {
+    if (!isHomePage) {
+      window.location.assign(localizedPath(locale, href))
+      return
+    }
+
     if (href === '#loli') {
       window.dispatchEvent(new CustomEvent(LOLI_OPEN_EVENT))
       window.history.replaceState(null, '', href)
@@ -121,21 +131,23 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
     >
       <div className="site-header__inner mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 pt-[env(safe-area-inset-top,0px)] sm:gap-3 sm:px-6 lg:gap-4 lg:px-8">
         <Link
-          href="#home"
+          href={homePath}
           className="header-brand-lockup group flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 lg:flex-none"
           onClick={(e) => {
-            e.preventDefault()
-            scrollToSection('#home')
+            if (isHomePage) {
+              e.preventDefault()
+              scrollToSection('#home')
+            }
           }}
         >
-          <div className="flex min-w-0 flex-col">
-            <span className="header-brand-name truncate text-[0.95rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.05rem]">
-              Winter Arc Myanmar
-            </span>
-            <span className="header-brand-tagline mt-0.5 hidden truncate text-[0.62rem] font-semibold uppercase tracking-[0.2em] min-[420px]:block sm:text-[0.7rem] md:text-[0.75rem]">
-              {my ? 'ဒစ်ဂျစ်တယ် နည်းပညာဝန်ဆောင်မှုများ' : 'Digital Delivery'}
-            </span>
-          </div>
+          <Image
+            src="/winterarc_logo_transparent_dark.png"
+            alt="Winter Arc Myanmar"
+            width={1746}
+            height={405}
+            priority
+            className="header-brand-logo h-auto w-[8.75rem] sm:w-[10.5rem]"
+          />
         </Link>
 
         <div className="hidden min-w-0 flex-1 items-center justify-end gap-2 xl:flex xl:gap-3">
@@ -143,7 +155,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
             {items.map((item) => (
               <Link
                 key={item.name}
-                href={item.href}
+                href={localizedPath(locale, item.href)}
                 onClick={(e) => {
                   e.preventDefault()
                   scrollToSection(item.href)
