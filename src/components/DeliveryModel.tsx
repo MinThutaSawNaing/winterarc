@@ -24,9 +24,9 @@ const deliveryTracks = [
 export default function DeliveryModel({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
   const localizedTracks = my ? [
-    { name: 'လိုအပ်ချက် လေ့လာဆန်းစစ်ခြင်း', description: 'အကောင်အထည်မဖော်မီ ရည်မှန်းချက်များ၊ အသုံးပြုပုံအဆင့်ဆင့်နှင့် ဆောင်ရွက်မည့်နယ်ပယ်ကို ညှိနှိုင်းသတ်မှတ်ပါသည်။' },
-    { name: 'အသုံးပြုသူအတွေ့အကြုံ ဒီဇိုင်း', description: 'ရှင်းလင်းသော မျက်နှာပြင်များ၊ ပြန်လည်အသုံးပြုနိုင်သော ဒီဇိုင်းပုံစံများနှင့် သက်ဆိုင်သူများထံ တင်ပြရန် အသင့်ဖြစ်အောင် သပ်ရပ်စွာ ပြင်ဆင်ထားမှု။' },
-    { name: 'နည်းပညာဖြင့် တည်ဆောက်ခြင်း', description: 'ယုံကြည်စိတ်ချရသော အကောင်အထည်ဖော်မှု၊ Cloud ဖွဲ့စည်းပုံနှင့် စတင်အသုံးပြုရန် အသင့်ဖြစ်မှု။' },
+    { name: 'Discovery', description: 'စတင်မတည်ဆောက်မီ Goal များ၊ User Flow နဲ့ Project Scope ကို ရှင်းရှင်းလင်းလင်း ညှိနှိုင်းသတ်မှတ်ပါတယ်။' },
+    { name: 'Experience Design', description: 'ရှင်းလင်းတဲ့ UI, Reusable Design Pattern များနဲ့ Stakeholder များထံ တင်ပြဖို့ အသင့်ဖြစ်နေတဲ့ Polish ဖြစ်မှု။' },
+    { name: 'Engineering', description: 'ယုံကြည်စိတ်ချရတဲ့ Implementation, Cloud Architecture နဲ့ Launch Readiness။' },
   ] : deliveryTracks
   return (
     <section
@@ -40,14 +40,14 @@ export default function DeliveryModel({ locale = 'en' }: { locale?: Locale }) {
             <div className="flex flex-wrap items-start justify-between gap-4 border-b border-white/10 pb-6">
               <div>
                 <span className="inline-flex items-center rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-100">
-                  {my ? 'အကောင်အထည်ဖော် ဆောင်ရွက်ပုံ' : 'Delivery model'}
+                  {my ? 'Delivery Model' : 'Delivery model'}
                 </span>
                 <h2 className="mt-4 max-w-3xl text-2xl font-bold tracking-[-0.03em] text-white md:text-3xl lg:text-4xl">
-                  {my ? 'မဟာဗျူဟာ၊ အသုံးပြုသူအတွေ့အကြုံနှင့် နည်းပညာတည်ဆောက်မှုတို့ကို လုပ်ငန်းစဉ်တစ်ခုတည်းတွင် ပေါင်းစပ်ထားပါသည်။' : 'Strategy, UX, and engineering in one integrated workflow.'}
+                  {my ? 'Strategy, UX နဲ့ Engineering တို့ကို Workflow တစ်ခုတည်းမှာ ပေါင်းစပ်ထားပါတယ်။' : 'Strategy, UX, and engineering in one integrated workflow.'}
                 </h2>
               </div>
               <span className="rounded-lg border border-emerald-400/30 bg-emerald-500/12 px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-emerald-200">
-                {my ? 'ပရောဂျက်များ လက်ခံနေပါသည်' : 'Available'}
+                {my ? 'Project များ လက်ခံနေပါသည်' : 'Available'}
               </span>
             </div>
           </Reveal>
@@ -77,14 +77,14 @@ export default function DeliveryModel({ locale = 'en' }: { locale?: Locale }) {
             <div className="mt-6 flex flex-col gap-4 rounded-xl border border-white/8 bg-white/[0.03] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-200/70">
-                  {my ? 'အဓိကလုပ်ဆောင်သည့် နယ်ပယ်များ' : 'Focus areas'}
+                  {my ? 'Focus Areas' : 'Focus areas'}
                 </p>
                 <p className="mt-2 text-sm leading-6 text-white sm:max-w-xl">
-                  {my ? 'ဝက်ဘ်ဆိုက်များ၊ လုပ်ငန်းသုံးစနစ်များ၊ SaaS ပလက်ဖောင်းများနှင့် ဒစ်ဂျစ်တယ်နည်းပညာ အဆင့်မြှင့်တင်ခြင်း။' : 'Websites, business systems, SaaS platforms, and digital modernization.'}
+                  {my ? 'Website များ၊ Business Systems, SaaS Platform များနဲ့ Digital Modernization။' : 'Websites, business systems, SaaS platforms, and digital modernization.'}
                 </p>
               </div>
               <p className="rounded-lg border border-white/8 bg-white/[0.04] px-3 py-2.5 text-sm text-slate-200 sm:max-w-[15rem]">
-                {my ? 'လုပ်ဆောင်ချက်စာရင်းတစ်ခုတည်းကို မဟုတ်ဘဲ လုပ်ငန်းအခြေအနေကိုပါ အခြေခံ၍ ဆောင်ရွက်မည့်နယ်ပယ်ကို သတ်မှတ်ပါသည်။' : 'Scoped with business context, not just feature lists.'}
+                {my ? 'Feature List သက်သက်မဟုတ်ဘဲ Business Context ကို အခြေခံပြီး Scope သတ်မှတ်ပါတယ်။' : 'Scoped with business context, not just feature lists.'}
               </p>
             </div>
           </Reveal>

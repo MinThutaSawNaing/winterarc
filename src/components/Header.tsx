@@ -41,7 +41,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   const pathname = usePathname()
   const homePath = localizedPath(locale, '/')
   const isHomePage = pathname === homePath || pathname === `${homePath}/`
-  const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်ုပ်တို့အကြောင်း', 'လုပ်ငန်းစဉ်', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
+  const items = navItems.map((item, index) => ({ ...item, name: my ? ['Home', 'Services', 'ကျွန်တော်တို့အကြောင်း', 'Our Approach', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState(isHomePage ? 'home' : '')
@@ -154,7 +154,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
         </Link>
 
         <div className="hidden min-w-0 flex-1 items-center justify-end gap-2 xl:flex xl:gap-3">
-          <nav aria-label={my ? 'အဓိက မီနူး' : 'Primary'} className="header-nav-rail min-w-0 shrink">
+          <nav aria-label={my ? 'အဓိက Navigation' : 'Primary'} className="header-nav-rail min-w-0 shrink">
             {items.map((item) => (
               <Link
                 key={item.name}
@@ -189,7 +189,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
           className={`header-menu-toggle shrink-0 p-2.5 text-[var(--color-ink)] focus-visible:outline-none xl:hidden ${
             mobileMenuOpen ? 'header-menu-toggle--open' : ''
           }`}
-          aria-label={my ? (mobileMenuOpen ? 'မီနူးပိတ်ရန်' : 'မီနူးဖွင့်ရန်') : (mobileMenuOpen ? 'Close menu' : 'Open menu')}
+          aria-label={my ? (mobileMenuOpen ? 'Menu ပိတ်ရန်' : 'Menu ဖွင့်ရန်') : (mobileMenuOpen ? 'Close menu' : 'Open menu')}
           aria-expanded={mobileMenuOpen}
         >
           <AnimatedMenuIcon open={mobileMenuOpen} />

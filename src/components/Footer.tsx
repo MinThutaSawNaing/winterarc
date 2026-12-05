@@ -14,7 +14,7 @@ const footerLinks = [
 
 export default function Footer({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
-  const links = footerLinks.map((item, index) => ({ name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်ုပ်တို့အကြောင်း', 'လုပ်ငန်းစဉ်', 'ဖြေရှင်းချက် နမူနာများ', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
+  const links = footerLinks.map((item, index) => ({ name: my ? ['Home', 'Services', 'ကျွန်တော်တို့အကြောင်း', 'Our Approach', 'Solution Examples', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
   return (
     <footer data-snow-surface="dark" className="bg-[var(--color-panel-dark)] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
@@ -29,16 +29,16 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
               </h3>
             </div>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              {my ? 'အသုံးပြုရ ရှင်းလင်းလွယ်ကူပြီး ရေရှည်တိုးတက်မှုကို အထောက်အကူပြုသော ဝက်ဘ်ဆိုက်၊ ပလက်ဖောင်းနှင့် ဆော့ဖ်ဝဲစနစ်များကို ဒီဇိုင်းရေးဆွဲ တည်ဆောက်ပေးပါသည်။' : 'Websites, platforms, and software systems designed to feel clear, credible, and ready to support long-term growth.'}
+              {my ? 'အသုံးပြုရ ရှင်းလင်းလွယ်ကူပြီး ရေရှည် Growth ကို အထောက်အကူပြုမယ့် Website, Platform နဲ့ Software System များကို Design ရေးဆွဲ တည်ဆောက်ပေးပါတယ်။' : 'Websites, platforms, and software systems designed to feel clear, credible, and ready to support long-term growth.'}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                {my ? 'မီနူး' : 'Navigation'}
+                {my ? 'Navigation' : 'Navigation'}
               </p>
-              <nav aria-label={my ? 'အောက်ခြေ မီနူး' : 'Footer'} className="mt-4 flex flex-col gap-2.5">
+              <nav aria-label={my ? 'Footer Navigation' : 'Footer'} className="mt-4 flex flex-col gap-2.5">
                 {links.slice(0, 3).map((item) => (
                   <a
                     key={item.name}
@@ -52,9 +52,9 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
             </div>
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
-                {my ? 'အခြား' : 'More'}
+                {my ? 'More' : 'More'}
               </p>
-              <nav aria-label={my ? 'အောက်ခြေ အခြားမီနူး' : 'Footer secondary'} className="mt-4 flex flex-col gap-2.5">
+              <nav aria-label={my ? 'Footer Secondary' : 'Footer secondary'} className="mt-4 flex flex-col gap-2.5">
                 {links.slice(3).map((item) => (
                   <a
                     key={item.name}
@@ -87,10 +87,10 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
           <p className="text-sm text-slate-400">
             &copy; {new Date().getFullYear()} Winter Arc Myanmar. {my ? 'မူပိုင်ခွင့်အားလုံးကို ထိန်းသိမ်းထားပါသည်။' : 'All rights reserved.'}
           </p>
-          <nav aria-label={my ? 'မူဝါဒများ' : 'Policies'} className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
-            <a href={localizedPath(locale, '/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'ကိုယ်ရေးအချက်အလက် မူဝါဒ' : 'Privacy Policy'}</a>
-            <a href={localizedPath(locale, '/terms')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'အသုံးပြုမှု စည်းကမ်းချက်များ' : 'Terms of Use'}</a>
-            <a href={localizedPath(locale, '/cookies')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'ကွတ်ကီး မူဝါဒ' : 'Cookie Information'}</a>
+          <nav aria-label={my ? 'Policy များ' : 'Policies'} className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
+            <a href={localizedPath(locale, '/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'Privacy Policy' : 'Privacy Policy'}</a>
+            <a href={localizedPath(locale, '/terms')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'Terms of Use' : 'Terms of Use'}</a>
+            <a href={localizedPath(locale, '/cookies')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'Cookie Policy' : 'Cookie Information'}</a>
           </nav>
           <LanguageSwitcher locale={locale} />
         </div>

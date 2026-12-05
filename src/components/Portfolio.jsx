@@ -34,25 +34,25 @@ export default function Portfolio({ locale = 'en' }) {
   const my = locale === 'my'
   const translations = [
     {
-      title: 'ဝန်ဆောင်မှုအဖြစ် ပေးအပ်သည့် AI (AIaaS)',
-      category: 'AI ဖြေရှင်းချက်',
-      description: 'ထပ်တလဲလဲ လုပ်ဆောင်ရသော အလုပ်များကို လျှော့ချပေးပြီး အသုံးပြုသူအတွေ့အကြုံကို ရှင်းလင်းယုံကြည်စိတ်ချရစေသော အလိုအလျောက်စနစ်နှင့် AI အခြေပြု လုပ်ငန်းစဉ်များ။',
-      focus: 'လုပ်ငန်းထိရောက်မှုနှင့် ဆုံးဖြတ်ချက်ချရာတွင် ပိုမိုကောင်းမွန်သော အထောက်အကူ ရရှိစေရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
-      tech: ['Python', 'AWS', 'API ချိတ်ဆက်မှု'],
+      title: 'AIaaS',
+      category: 'AI Solution',
+      description: 'ထပ်တလဲလဲ လုပ်ရတဲ့ Manual အလုပ်များကို လျှော့ချပေးပြီး UX ရှင်းလင်းကာ ယုံကြည်စိတ်ချရတဲ့ Automation နဲ့ AI Workflow များ။',
+      focus: 'Operational Efficiency နဲ့ ဆုံးဖြတ်ချက်ချရာမှာ ပိုမိုကောင်းမွန်တဲ့ Decision Support ရရှိဖို့ Design ဆွဲထားပါတယ်။',
+      tech: ['Python', 'AWS', 'API integration'],
     },
     {
-      title: 'အွန်လိုင်းဆော့ဖ်ဝဲဝန်ဆောင်မှု (SaaS)',
-      category: 'ဆော့ဖ်ဝဲပလက်ဖောင်း',
-      description: 'စနစ်တကျ ဖွဲ့စည်းထားသော ဒက်ရှ်ဘုတ်များ၊ အကောင့်စီမံခန့်ခွဲမှုနှင့် တိုးတက်မှုကို ပံ့ပိုးသော အသုံးပြုသူအတွေ့အကြုံစနစ်တို့ ပါဝင်သည့် စာရင်းသွင်းအသုံးပြုနိုင်သော ထုတ်ကုန်အခြေခံစနစ်များ။',
-      focus: 'အသုံးပြုသူအသစ်များကို စနစ်တကျ ကြိုဆိုလမ်းညွှန်နိုင်ရန်နှင့် တိုးချဲ့နိုင်သော ထုတ်ကုန်များ ပေးအပ်နိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      title: 'SaaS',
+      category: 'Software Platform',
+      description: 'စနစ်တကျ ဖွဲ့စည်းထားတဲ့ Dashboard များ၊ Account Management နဲ့ Growth ကို ပံ့ပိုးပေးမယ့် UX System တို့ပါဝင်တဲ့ Subscription-ready Product များ။',
+      focus: 'User Onboarding ချောမွေ့စေဖို့နဲ့ Scalable Product Delivery အတွက် Design ဆွဲထားပါတယ်။',
       tech: ['Next.js', 'Node.js', 'Docker'],
     },
     {
-      title: 'Cloud သို့ ပြောင်းရွှေ့ရေး ပလက်ဖောင်း',
-      category: 'Cloud ဖြေရှင်းချက်',
-      description: 'နည်းပညာပြောင်းလဲမှုကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်ကူစေရန် ဒီဇိုင်းရေးဆွဲထားသော ခေတ်မီစနစ်သို့ အဆင့်မြှင့်တင်ရေး လုပ်ငန်းစဉ်များနှင့် Cloud အစီအစဉ်များ။',
-      focus: 'ရှုပ်ထွေးသော စနစ်ပြောင်းရွှေ့မှုများကို ရှင်းလင်းစွာ စီမံနိုင်ရန်နှင့် အနှောင့်အယှက်များ ရှောင်ရှားနိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
-      tech: ['AWS', 'Docker', 'Cloud ဖွဲ့စည်းပုံ'],
+      title: 'Cloud Migration Platform',
+      category: 'Cloud Solution',
+      description: 'Technical ပြောင်းလဲမှုများကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်ကူစေဖို့ Design ဆွဲထားတဲ့ Modernization Workflow နဲ့ Cloud Planning များ။',
+      focus: 'ရှုပ်ထွေးတဲ့ System Migration များကို Disruption မရှိဘဲ ရှင်းလင်းစွာ စီမံနိုင်ဖို့ Design ဆွဲထားပါတယ်။',
+      tech: ['AWS', 'Docker', 'Cloud architecture'],
     },
   ]
   const localizedProjects = projects.map((project, index) => my ? { ...project, ...translations[index] } : project)
@@ -63,12 +63,12 @@ export default function Portfolio({ locale = 'en' }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 md:max-w-3xl">
-          <span className="section-label">{my ? 'ဖြေရှင်းချက် နမူနာများ' : 'Solution Examples'}</span>
+          <span className="section-label">{my ? 'Solution Examples' : 'Solution Examples'}</span>
           <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-            {my ? 'လုပ်ဆောင်ချက်များ ပေးအပ်ရုံသာမက လုပ်ငန်းလိုအပ်ချက်ကို ရှင်းလင်းစွာ အခြေခံ တည်ဆောက်ထားသော ဒစ်ဂျစ်တယ်ထုတ်ကုန်များ။' : 'Digital products shaped around business clarity, not just feature delivery.'}
+            {my ? 'Feature များ ထည့်ပေးရုံသာမက Business Clarity ကို အခြေခံပြီး တည်ဆောက်ထားတဲ့ Digital Product များ။' : 'Digital products shaped around business clarity, not just feature delivery.'}
           </h2>
           <p className="text-sm leading-7 text-[var(--color-muted)] md:text-base">
-            {my ? 'ဤအရာများသည် ဖြေရှင်းချက်နယ်ပယ် နမူနာများသာဖြစ်ပြီး ဖောက်သည်ပရောဂျက်များအကြောင်း ထုတ်ပြန်ထားသော လေ့လာတင်ပြချက်များ မဟုတ်ပါ။ သက်ဆိုင်ရာ သရုပ်ပြမှုများနှင့် ခွင့်ပြုချက်ဖြင့် မျှဝေနိုင်သော လုပ်ဆောင်မှုများအကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးပါ။' : <>Illustrative solution areas, not published client case studies. Talk to us
+            {my ? 'ဒါတွေက Solution နမူနာများသာဖြစ်ပြီး Published Client Case Study များ မဟုတ်ပါ။ သက်ဆိုင်ရာ Demo များနဲ့ ခွင့်ပြုချက်ဖြင့် ပြသနိုင်တဲ့ Project များအကြောင်း ကျွန်တော်တို့နဲ့ ဆွေးနွေးနိုင်ပါတယ်။' : <>Illustrative solution areas, not published client case studies. Talk to us
             about relevant demonstrations and the work we can share with permission.</>}
           </p>
         </div>

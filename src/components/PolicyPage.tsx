@@ -69,7 +69,7 @@ export default function PolicyPage({
       <main id="main-content" className="mx-auto max-w-5xl px-4 pb-12 pt-28 sm:px-6 md:pb-16 md:pt-32">
         <article aria-labelledby="policy-title">
           <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
-            {locale === 'my' ? 'ဝက်ဘ်ဆိုက် မူဝါဒများ' : 'Website policies'}
+            {locale === 'my' ? 'Website Policies' : 'Website policies'}
           </p>
           <h1 id="policy-title" className="mt-3 text-4xl font-bold text-slate-950 sm:text-5xl">
             {title}
@@ -80,11 +80,11 @@ export default function PolicyPage({
             <time dateTime="2026-10-17">{locale === 'my' ? '၂၀၂၆ ခုနှစ်၊ အောက်တိုဘာလ ၁၇ ရက်' : 'October 17, 2026'}</time>
           </p>
 
-          <nav aria-label={locale === 'my' ? 'ဝက်ဘ်ဆိုက် မူဝါဒများ' : 'Website policies'} className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-slate-200 py-4 text-sm">
+          <nav aria-label={locale === 'my' ? 'Website Policies' : 'Website policies'} className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-y border-slate-200 py-4 text-sm">
             {[
-              { href: '/privacy', label: locale === 'my' ? 'ကိုယ်ရေးအချက်အလက် မူဝါဒ' : 'Privacy policy' },
-              { href: '/terms', label: locale === 'my' ? 'အသုံးပြုမှု စည်းကမ်းချက်များ' : 'Terms of use' },
-              { href: '/cookies', label: locale === 'my' ? 'ကွတ်ကီး မူဝါဒ' : 'Cookie policy' },
+              { href: '/privacy', label: locale === 'my' ? 'Privacy Policy' : 'Privacy policy' },
+              { href: '/terms', label: locale === 'my' ? 'Terms of Use' : 'Terms of use' },
+              { href: '/cookies', label: locale === 'my' ? 'Cookie Policy' : 'Cookie policy' },
             ].map((item) => (
               <Link
                 key={item.href}
@@ -115,7 +115,7 @@ export default function PolicyPage({
               </h2>
               <p className="mt-4 leading-8 text-slate-600">
                 {locale === 'my'
-                  ? `ဤမူဝါဒများနှင့် ပတ်သက်၍ မေးမြန်းရန် သို့မဟုတ် ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ တောင်းဆိုချက်ပြုလုပ်ရန် ${siteName} ကို ဆက်သွယ်ပါ။ AI လက်ထောက်အစား တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။`
+                  ? `ဒီ Policy များနဲ့ ပတ်သက်ပြီး မေးမြန်းဖို့ ဒါမှမဟုတ် Privacy Request ပြုလုပ်ဖို့ ${siteName} ကို ဆက်သွယ်နိုင်ပါတယ်။ AI Assistant အစား တိုက်ရိုက်ဆက်သွယ်နိုင်ပါတယ်။`
                   : `Contact ${siteName} about these policies or a privacy request. You can use direct contact instead of the AI assistant.`}
               </p>
               <ul className="mt-4 space-y-3 break-words text-sm font-medium text-blue-700 [&_a]:underline [&_a]:underline-offset-4">
