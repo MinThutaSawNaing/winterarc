@@ -141,13 +141,16 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
           }}
         >
           <Image
-            src="/winterarc_logo_transparent_dark.png"
-            alt="Winter Arc Myanmar"
-            width={1746}
-            height={405}
+            src="/winterarc_logo_mark.png"
+            alt=""
+            width={290}
+            height={265}
             priority
-            className="header-brand-logo h-auto w-[8.75rem] sm:w-[10.5rem]"
+            className="header-brand-logo h-9 w-10 shrink-0 object-contain sm:h-10 sm:w-11"
           />
+          <span className="header-brand-name truncate text-[0.95rem] font-bold leading-tight tracking-[-0.02em] sm:text-[1.05rem]">
+            Winter Arc Myanmar
+          </span>
         </Link>
 
         <div className="hidden min-w-0 flex-1 items-center justify-end gap-2 xl:flex xl:gap-3">
