@@ -215,9 +215,9 @@ export default function SpinningGlobe({
     <div
       className={cn('customer-globe-shell', className)}
       role="group"
-      aria-label={locale === 'my' ? 'Winter Arc Myanmar ၏ နိုင်ငံတကာချိတ်ဆက်မှုကို ပြသသည့် လှည့်ကြည့်နိုင်သော ကမ္ဘာလုံး' : 'Interactive globe showing Winter Arc Myanmar global reach'}
+      aria-label={locale === 'my' ? 'Winter Arc Myanmar ရဲ့ နိုင်ငံတကာချိတ်ဆက်မှုကို ပြသထားတဲ့ လှည့်ကြည့်နိုင်သော ကမ္ဘာလုံး' : 'Interactive globe showing Winter Arc Myanmar global reach'}
     >
-      <p className="customer-globe__hint">{locale === 'my' ? 'ဆွဲရွှေ့၍ လေ့လာကြည့်ပါ' : 'Drag to explore'}</p>
+      <p className="customer-globe__hint">{locale === 'my' ? 'ဆွဲလှည့်ကြည့်ပါ' : 'Drag to explore'}</p>
 
       <div
         ref={shellRef}
@@ -226,14 +226,14 @@ export default function SpinningGlobe({
         <canvas
           ref={canvasRef}
           className="customer-globe__canvas"
-          aria-label={locale === 'my' ? 'မြန်မာနိုင်ငံကို အမှတ်အသားပြထားသော လှည့်ပတ်နေသည့် ကမ္ဘာလုံး' : 'Rotating globe with Myanmar highlighted'}
+          aria-label={locale === 'my' ? 'မြန်မာနိုင်ငံကို အမှတ်အသားပြထားတဲ့ လှည့်နေသော ကမ္ဘာလုံး' : 'Rotating globe with Myanmar highlighted'}
         />
       </div>
 
       <div className="customer-globe__info">
-        <p className="customer-globe__eyebrow">{locale === 'my' ? 'နိုင်ငံတကာ ကွန်ရက်' : 'Global Network'}</p>
+        <p className="customer-globe__eyebrow">{locale === 'my' ? 'နိုင်ငံတကာ ချိတ်ဆက်မှု' : 'Global Network'}</p>
         <p className="customer-globe__title">
-          {locale === 'my' ? 'ကမ္ဘာတစ်ဝန်းရှိ မိတ်ဖက်များကို ဝန်ဆောင်မှုပေးသည့် မြန်မာနိုင်ငံအခြေစိုက် အဖွဲ့များ' : 'Myanmar-based teams serving partners worldwide'}
+          {locale === 'my' ? 'မြန်မာနိုင်ငံအခြေစိုက် Team ကနေ နိုင်ငံတကာ မိတ်ဖက်တွေအထိ ဝန်ဆောင်မှုပေးနေပါတယ်' : 'Myanmar-based teams serving partners worldwide'}
         </p>
       </div>
     </div>

@@ -44,15 +44,15 @@ export default function Technologies({ locale = 'en' }) {
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <span className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-100">
-                {my ? 'အသုံးပြုသည့် နည်းပညာများ' : 'Technologies'}
+                {my ? 'အသုံးပြုတဲ့ နည်းပညာများ' : 'Technologies'}
               </span>
               <h2 className="mt-4 max-w-3xl text-2xl font-bold tracking-[-0.03em] text-white md:text-3xl">
-                {my ? 'တည်ငြိမ်မှု၊ ထိန်းသိမ်းရလွယ်ကူမှုနှင့် ရေရှည်တိုးတက်မှုအတွက် ရွေးချယ်ထားသော ခေတ်မီနည်းပညာများ။' : 'Modern tools selected for stability, maintainability, and long-term growth.'}
+                {my ? 'တည်ငြိမ်ပြီး ထိန်းသိမ်းရလွယ်ကာ ရေရှည်တိုးချဲ့နိုင်မယ့် ခေတ်မီနည်းပညာများ' : 'Modern tools selected for stability, maintainability, and long-term growth.'}
               </h2>
             </div>
 
             <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-              {my ? 'မလိုအပ်သော ရှုပ်ထွေးမှုများကို ရှောင်ရှားထားပြီး မြန်ဆန်သော UI များ၊ ယုံကြည်စိတ်ချရသော Backend Workflow များနှင့် Cloud ပေါ်တွင် အသုံးပြုရန် အသင့်ဖြစ်မှုတို့ကို ကျွန်ုပ်တို့၏ Tech Stack က ပံ့ပိုးပေးပါသည်။' : <>Our stack supports fast interfaces, dependable backend workflows,
+              {my ? 'မလိုအပ်ဘဲ မရှုပ်ထွေးစေဘဲ မြန်ဆန်တဲ့ UI တွေ၊ စိတ်ချရတဲ့ Backend Workflow တွေနဲ့ Cloud ပေါ်မှာ အလွယ်တကူ Deploy လုပ်နိုင်ဖို့ ကျွန်တော်တို့ရဲ့ Tech Stack ကို ရွေးချယ်အသုံးပြုထားပါတယ်။' : <>Our stack supports fast interfaces, dependable backend workflows,
               and cloud-ready delivery while staying pragmatic about complexity.</>}
             </p>
           </div>

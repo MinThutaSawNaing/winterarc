@@ -36,22 +36,22 @@ export default function Portfolio({ locale = 'en' }) {
     {
       title: 'AIaaS',
       category: 'AI Solution',
-      description: 'ထပ်တလဲလဲ လုပ်ဆောင်ရသော အလုပ်များကို လျှော့ချပေးပြီး UX ရှင်းလင်းကာ ယုံကြည်စိတ်ချရသော Automation နှင့် AI Workflow များ။',
-      focus: 'လုပ်ငန်းထိရောက်မှုနှင့် ဆုံးဖြတ်ချက်ချရာတွင် ပိုမိုကောင်းမွန်သော အထောက်အကူ ရရှိစေရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      description: 'ထပ်တလဲလဲ လုပ်နေရတဲ့ အလုပ်တွေကို လျှော့ချပေးပြီး သုံးရရှင်းလင်းကာ စိတ်ချရတဲ့ Automation နဲ့ AI Workflow များ။',
+      focus: 'လုပ်ငန်းပိုမိုထိရောက်စေဖို့နဲ့ ဆုံးဖြတ်ချက်ချရာမှာ ပိုကောင်းတဲ့ အထောက်အကူရစေဖို့ ဒီဇိုင်းဆွဲထားပါတယ်။',
       tech: ['Python', 'AWS', 'API Integration'],
     },
     {
       title: 'SaaS',
       category: 'Software Platform',
-      description: 'စနစ်တကျ ဖွဲ့စည်းထားသော Dashboard များ၊ အကောင့်စီမံခန့်ခွဲမှုနှင့် တိုးတက်မှုကို ပံ့ပိုးသော UX စနစ်တို့ ပါဝင်သည့် Subscription-ready ထုတ်ကုန်အခြေခံစနစ်များ။',
-      focus: 'အသုံးပြုသူအသစ်များ Onboarding ချောမွေ့စေရန်နှင့် တိုးချဲ့နိုင်သော ထုတ်ကုန်များ ပေးအပ်နိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      description: 'စနစ်တကျ ဖွဲ့စည်းထားတဲ့ Dashboard၊ အကောင့်စီမံခန့်ခွဲမှုနဲ့ လုပ်ငန်းတိုးချဲ့မှုကို ပံ့ပိုးပေးမယ့် UX စနစ်ပါဝင်တဲ့ Subscription-ready Platform များ။',
+      focus: 'အသုံးပြုသူအသစ်တွေ Onboarding ချောမွေ့စေဖို့နဲ့ ရေရှည်တိုးချဲ့နိုင်တဲ့ Product ဖြစ်စေဖို့ ဒီဇိုင်းဆွဲထားပါတယ်။',
       tech: ['Next.js', 'Node.js', 'Docker'],
     },
     {
       title: 'Cloud Migration Platform',
       category: 'Cloud Solution',
-      description: 'နည်းပညာပြောင်းလဲမှုကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်ကူစေရန် ဒီဇိုင်းရေးဆွဲထားသော စနစ်အဆင့်မြှင့်တင်ရေး Workflow များနှင့် Cloud အစီအစဉ်များ။',
-      focus: 'ရှုပ်ထွေးသော စနစ်ပြောင်းရွှေ့မှုများကို အနှောင့်အယှက်နည်းပါးစွာဖြင့် ရှင်းလင်းစွာ စီမံနိုင်ရန် ဒီဇိုင်းရေးဆွဲထားပါသည်။',
+      description: 'နည်းပညာစနစ် ပြောင်းရွှေ့မှုတွေကို ထိန်းချုပ်နိုင်ပြီး ရှင်းလင်းမြင်သာကာ စီမံရလွယ်စေမယ့် စနစ်အဆင့်မြှင့်တင်ရေး Workflow နဲ့ Cloud အစီအစဉ်များ။',
+      focus: 'ရှုပ်ထွေးတဲ့ စနစ်ပြောင်းရွှေ့မှုတွေကို လုပ်ငန်းမထိခိုက်စေဘဲ ရှင်းရှင်းလင်းလင်း စီမံနိုင်ဖို့ ဒီဇိုင်းဆွဲထားပါတယ်။',
       tech: ['AWS', 'Docker', 'Cloud Architecture'],
     },
   ]
@@ -63,12 +63,12 @@ export default function Portfolio({ locale = 'en' }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 md:max-w-3xl">
-          <span className="section-label">{my ? 'ဖြေရှင်းချက် နမူနာများ' : 'Solution Examples'}</span>
+          <span className="section-label">{my ? 'Solution နမူနာများ' : 'Solution Examples'}</span>
           <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-            {my ? 'Feature များ ထည့်သွင်းရုံသာမက လုပ်ငန်းလိုအပ်ချက်ကို ရှင်းလင်းစွာ အခြေခံတည်ဆောက်ထားသော Digital ထုတ်ကုန်များ။' : 'Digital products shaped around business clarity, not just feature delivery.'}
+            {my ? 'Feature ထည့်ရုံသက်သက်မဟုတ်ဘဲ လုပ်ငန်းလိုအပ်ချက်ကို တကယ်ဖြေရှင်းပေးမယ့် Digital Product များ' : 'Digital products shaped around business clarity, not just feature delivery.'}
           </h2>
           <p className="text-sm leading-7 text-[var(--color-muted)] md:text-base">
-            {my ? 'ဤအရာများသည် ဖြေရှင်းချက်နယ်ပယ် နမူနာများသာဖြစ်ပြီး ထုတ်ပြန်ထားသော Client Case Study များ မဟုတ်ပါ။ သက်ဆိုင်ရာ Demo များနှင့် ခွင့်ပြုချက်ဖြင့် မျှဝေနိုင်သော လုပ်ဆောင်မှုများအကြောင်း ကျွန်ုပ်တို့နှင့် ဆွေးနွေးနိုင်ပါသည်။' : <>Illustrative solution areas, not published client case studies. Talk to us
+            {my ? 'ဒါတွေက ကျွန်တော်တို့ တည်ဆောက်ပေးနိုင်တဲ့ Solution နယ်ပယ် နမူနာတွေဖြစ်ပြီး ထုတ်ပြန်ထားတဲ့ Client Case Study တွေတော့ မဟုတ်ပါဘူး။ သက်ဆိုင်ရာ Demo တွေနဲ့ ခွင့်ပြုချက်နဲ့ ပြသနိုင်တဲ့ လက်ရာတွေကို ကြည့်ချင်ရင် ကျွန်တော်တို့နဲ့ တိုက်ရိုက်ဆွေးနွေးနိုင်ပါတယ်။' : <>Illustrative solution areas, not published client case studies. Talk to us
             about relevant demonstrations and the work we can share with permission.</>}
           </p>
         </div>

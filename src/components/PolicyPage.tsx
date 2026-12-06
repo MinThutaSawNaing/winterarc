@@ -115,7 +115,7 @@ export default function PolicyPage({
               </h2>
               <p className="mt-4 leading-8 text-slate-600">
                 {locale === 'my'
-                  ? `ဤမူဝါဒများနှင့် ပတ်သက်၍ မေးမြန်းရန် သို့မဟုတ် ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ တောင်းဆိုချက်ပြုလုပ်ရန် ${siteName} ကို ဆက်သွယ်ပါ။ AI Assistant အစား တိုက်ရိုက်ဆက်သွယ်နိုင်ပါသည်။`
+                  ? `ဤမူဝါဒများနှင့် ပတ်သက်၍ မေးမြန်းလိုပါက သို့မဟုတ် ကိုယ်ရေးအချက်အလက်ဆိုင်ရာ တောင်းဆိုချက် ပြုလုပ်လိုပါက ${siteName} ထံ ဆက်သွယ်နိုင်ပါသည်။ AI Assistant အစား တိုက်ရိုက်ဆက်သွယ်ရန် နည်းလမ်းများကို အသုံးပြုနိုင်ပါသည်။`
                   : `Contact ${siteName} about these policies or a privacy request. You can use direct contact instead of the AI assistant.`}
               </p>
               <ul className="mt-4 space-y-3 break-words text-sm font-medium text-blue-700 [&_a]:underline [&_a]:underline-offset-4">

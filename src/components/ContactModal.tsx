@@ -46,9 +46,9 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
     ...option,
     label: my ? ({ Call: 'ဖုန်းခေါ်ရန်', Email: 'Email' }[option.label] ?? option.label) : option.label,
     description: my ? ({
-      Call: 'ကျွန်ုပ်တို့အဖွဲ့နှင့် တိုက်ရိုက် ပြောဆိုပါ',
-      Email: 'အသေးစိတ်အချက်အလက်များကို Email ဖြင့် ပို့ပါ',
-      WhatsApp: 'ချက်ချင်း စတင် ဆွေးနွေးပါ',
+      Call: 'ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက်ဖုန်းပြောဆိုရန်',
+      Email: 'အသေးစိတ်အချက်အလက်တွေကို Email နဲ့ ပို့ရန်',
+      WhatsApp: 'WhatsApp မှာ ချက်ချင်း စတင်ဆွေးနွေးရန်',
     }[option.label] ?? option.description) : option.description,
     href: my && option.label === 'Email'
       ? `mailto:${contactDetails.email}?subject=${encodeURIComponent('Website မှ စုံစမ်းမေးမြန်းခြင်း')}&body=${encodeURIComponent('မင်္ဂလာပါ Winter Arc Myanmar၊')}`
@@ -94,22 +94,22 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
         <button
           type="button"
           onClick={onClose}
-          aria-label={my ? 'ဆက်သွယ်ရန်ဝင်းဒိုးကို ပိတ်ရန်' : 'Close contact dialog'}
+          aria-label={my ? 'ဆက်သွယ်ရန် ဝင်းဒိုးပိတ်ရန်' : 'Close contact dialog'}
           className="absolute right-4 top-4 rounded-lg border border-white/10 bg-white/[0.06] p-2 text-slate-300 transition-colors hover:bg-white/[0.12] hover:text-white"
         >
           <FontAwesomeIcon icon={faXmark} className="text-sm" />
         </button>
 
         <span className="inline-flex rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-100">
-          {my ? 'စကားပြောကြရအောင်' : "Let's Talk"}
+          {my ? 'ဆက်သွယ်ဆွေးနွေးရန်' : "Let's Talk"}
         </span>
 
         <h2 id="contact-dialog-title" className="mt-4 text-xl font-bold tracking-[-0.03em] text-white sm:text-2xl">
-          {my ? 'ဆက်သွယ်လိုသည့်နည်းလမ်းကို ရွေးချယ်ပါ' : "Choose how you'd like to reach us"}
+          {my ? 'အဆင်ပြေတဲ့ ဆက်သွယ်နည်းကို ရွေးချယ်ပါ' : "Choose how you'd like to reach us"}
         </h2>
 
         <p className="mt-2 text-sm leading-7 text-slate-300">
-          {my ? 'အောက်ပါ ဆက်သွယ်ရန်နည်းလမ်းတစ်ခုကို ရွေးချယ်ပါ။ ကျွန်ုပ်တို့ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပါမည်။' : "Select a contact method below and we'll get back to you promptly."}
+          {my ? 'အောက်က နည်းလမ်းတစ်ခုခုနဲ့ ဆက်သွယ်လိုက်ပါ။ ကျွန်တော်တို့ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမယ်။' : "Select a contact method below and we'll get back to you promptly."}
         </p>
 
         <div className="mt-6 grid gap-3">
@@ -164,7 +164,7 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
         </div>
 
         <p className="mt-5 text-center text-xs text-slate-400">
-          {my ? 'တနင်္လာ - သောကြာ၊ နံနက် ၉:၀၀ - ညနေ ၆:၀၀ (မြန်မာစံတော်ချိန်) အတွင်း ဆက်သွယ်နိုင်ပါသည်' : 'Available Monday - Friday, 9:00 AM - 6:00 PM (Myanmar Time)'}
+          {my ? 'တနင်္လာ - သောကြာ၊ မနက် ၉:၀၀ - ညနေ ၆:၀၀ (မြန်မာစံတော်ချိန်) အတွင်း ဆက်သွယ်နိုင်ပါတယ်' : 'Available Monday - Friday, 9:00 AM - 6:00 PM (Myanmar Time)'}
         </p>
       </div>
     </dialog>

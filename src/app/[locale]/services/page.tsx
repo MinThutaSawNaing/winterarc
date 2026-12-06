@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: ServicesPageProps): Promise<M
     ? `မြန်မာနိုင်ငံအတွက် Software ဖန်တီးရေးဝန်ဆောင်မှုများ | ${siteName}`
     : `Software Development Services in Myanmar | ${siteName}`
   const description = locale === 'my'
-    ? 'Winter Arc Myanmar ၏ Website၊ Mobile App၊ Cloud နှင့် Custom Software ဝန်ဆောင်မှုများကို လေ့လာပါ။ Scope၊ ပေးအပ်မည့်ရလဒ်များနှင့် ကြိုတင်ပြင်ဆင်ရန်အချက်များကို ကြည့်ရှုနိုင်ပါသည်။'
+    ? 'Winter Arc Myanmar ရဲ့ Website၊ Mobile App၊ Cloud နဲ့ Custom Software ဝန်ဆောင်မှုတွေကို လေ့လာကြည့်ပါ။ Scope၊ ပေးအပ်မယ့်ရလဒ်တွေနဲ့ ကြိုတင်ပြင်ဆင်ထားသင့်တဲ့ အချက်တွေကို ကြည့်နိုင်ပါတယ်။'
     : 'Explore web development, mobile app development, cloud solutions, and custom software from Winter Arc Myanmar. Review scope, deliverables, and how to prepare.'
   const url = `${siteUrl}${localizedPath(locale, '/services')}`
   return {
@@ -97,20 +97,20 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
               <div>
                 <span className="section-label">{t('Software services · Myanmar', 'Software ဝန်ဆောင်မှုများ · မြန်မာ')}</span>
                 <h1 id="services-heading" className="mt-5 max-w-3xl text-4xl font-bold leading-tight tracking-[-0.04em] sm:text-5xl lg:text-6xl">
-                  {t('The right software starts with a clear scope.', 'သင့်လုပ်ငန်းနှင့် ကိုက်ညီသော Software အတွက် ရှင်းလင်းသော Scope မှ စတင်ပါ။')}
+                  {t('The right software starts with a clear scope.', 'သင့်လုပ်ငန်းနဲ့ ကိုက်ညီတဲ့ Software အတွက် ရှင်းလင်းတဲ့ Scope ကနေ စတင်ပါ')}
                 </h1>
                 <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--color-muted)] sm:text-lg">
-                  {t('Websites, mobile apps, cloud infrastructure, and business systems. Explore what each service covers, what you can expect to receive, and what to bring to the first conversation.', 'Website၊ Mobile App၊ Cloud Infrastructure နှင့် လုပ်ငန်းသုံးစနစ်များ။ ဝန်ဆောင်မှုတစ်ခုချင်းစီ၏ Scope၊ ပေးအပ်မည့်ရလဒ်များနှင့် ပထမဆုံးဆွေးနွေးမှုအတွက် ပြင်ဆင်ရမည့်အချက်များကို လေ့လာပါ။')}
+                  {t('Websites, mobile apps, cloud infrastructure, and business systems. Explore what each service covers, what you can expect to receive, and what to bring to the first conversation.', 'Website၊ Mobile App၊ Cloud Infrastructure နဲ့ လုပ်ငန်းသုံးစနစ်များ။ ဝန်ဆောင်မှုတစ်ခုချင်းစီမှာ ဘာတွေပါဝင်မလဲ၊ ဘယ်ရလဒ်တွေ ရရှိမလဲနဲ့ ပထမဆုံးဆွေးနွေးမှုအတွက် ဘာတွေပြင်ဆင်လာသင့်လဲဆိုတာ ကြည့်ရှုနိုင်ပါတယ်။')}
                 </p>
               </div>
               <aside className="panel-card p-6 sm:p-8" aria-label={t('Choosing a service', 'ဝန်ဆောင်မှုရွေးချယ်ခြင်း')}>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-deep)]">{t('Start with the problem', 'ဖြေရှင်းလိုသော ပြဿနာမှ စတင်ပါ')}</p>
-                <h2 className="mt-3 text-xl font-bold">{t('Not sure which service fits?', 'မည်သည့်ဝန်ဆောင်မှုကို ရွေးချယ်ရမည် မသေချာသေးပါသလား။')}</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--color-brand-deep)]">{t('Start with the problem', 'ဖြေရှင်းချင်တဲ့ ပြဿနာကနေ စတင်ပါ')}</p>
+                <h2 className="mt-3 text-xl font-bold">{t('Not sure which service fits?', 'ဘယ်ဝန်ဆောင်မှု ရွေးရမလဲ မသေချာသေးဘူးလား။')}</h2>
                 <p className="mt-3 text-sm leading-7 text-[var(--color-muted)]">
-                  {t('Tell us what your team or customers need to do, what is getting in the way, and which tools you already use. We can discuss the appropriate starting point before defining a project.', 'သင့်အဖွဲ့ သို့မဟုတ် ဖောက်သည်များ လုပ်ဆောင်လိုသည့်အရာများ၊ လက်ရှိအခက်အခဲများနှင့် အသုံးပြုနေသော စနစ်များကို ပြောပြပါ။ ပရောဂျက် Scope မသတ်မှတ်မီ မည်သည့်အပိုင်းမှ စတင်သင့်သည်ကို အတူဆွေးနွေးနိုင်ပါသည်။')}
+                  {t('Tell us what your team or customers need to do, what is getting in the way, and which tools you already use. We can discuss the appropriate starting point before defining a project.', 'သင့် Team ဒါမှမဟုတ် Customer တွေ ဘာလုပ်ချင်တာလဲ၊ လက်ရှိ ဘာအခက်အခဲတွေ ရှိနေလဲနဲ့ ဘယ် Tool တွေ သုံးနေလဲဆိုတာ ပြောပြပေးပါ။ ပရောဂျက် Scope မသတ်မှတ်ခင် ဘယ်ကစသင့်လဲဆိုတာ အတူဆွေးနွေးပေးနိုင်ပါတယ်။')}
                 </p>
                 <Link href={localizedPath(locale, '/#contact')} className="mt-4 inline-flex min-h-11 items-center gap-3 rounded text-sm font-semibold text-[var(--color-brand-deep)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand)]">
-                  {t('Discuss your project', 'သင့်ပရောဂျက်အကြောင်း ဆွေးနွေးပါ')} <span aria-hidden="true">→</span>
+                  {t('Discuss your project', 'ပရောဂျက်အကြောင်း ဆွေးနွေးပါ')} <span aria-hidden="true">→</span>
                 </Link>
               </aside>
             </div>
@@ -120,8 +120,8 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         <section className="section-shell py-16 lg:py-24" aria-labelledby="capabilities-heading">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 id="capabilities-heading" className="text-2xl font-bold sm:text-3xl">{t('Explore our services', 'ကျွန်ုပ်တို့၏ ဝန်ဆောင်မှုများကို လေ့လာပါ')}</h2>
-              <p className="text-sm text-[var(--color-muted)]">{t('A focused starting point. A scope shaped together.', 'ဦးစားပေးလုပ်ဆောင်မည့်အပိုင်းမှ စတင်ပြီး Scope ကို အတူတကွ သတ်မှတ်ပါ။')}</p>
+              <h2 id="capabilities-heading" className="text-2xl font-bold sm:text-3xl">{t('Explore our services', 'ကျွန်တော်တို့ရဲ့ ဝန်ဆောင်မှုများ')}</h2>
+              <p className="text-sm text-[var(--color-muted)]">{t('A focused starting point. A scope shaped together.', 'ဦးစားပေးအပိုင်းကနေ စတင်ပြီး Scope ကို အတူသတ်မှတ်ကြပါမယ်။')}</p>
             </div>
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {services.map((service, index) => (
@@ -137,10 +137,10 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
                   <h3 className="mt-6 text-2xl font-bold">{service.title}</h3>
                   <p className="mt-3 text-base leading-8 text-[var(--color-muted)]">{service.description}</p>
                   <p className="mt-5 border-t border-[var(--color-line)] pt-5 text-sm leading-7 text-[var(--color-muted)]">
-                    <span className="font-semibold text-[var(--color-ink)]">{t('A good fit for: ', 'သင့်လျော်သော လုပ်ငန်းများ — ')}</span>{service.bestFor}
+                    <span className="font-semibold text-[var(--color-ink)]">{t('A good fit for: ', 'သင့်တော်တဲ့ လုပ်ငန်းများ — ')}</span>{service.bestFor}
                   </p>
                   <span className="mt-auto inline-flex items-center gap-3 pt-6 text-sm font-semibold text-[var(--color-brand-deep)] group-hover:underline group-hover:underline-offset-4">
-                    {t('Explore scope and deliverables', 'Scope နှင့် ပေးအပ်မည့်ရလဒ်များကို လေ့လာပါ')} <span aria-hidden="true">→</span>
+                    {t('Explore scope and deliverables', 'Scope နဲ့ ပေးအပ်မယ့်ရလဒ်များ ကြည့်ရန်')} <span aria-hidden="true">→</span>
                   </span>
                 </Link>
               ))}
@@ -151,9 +151,9 @@ export default async function ServicesPage({ params }: ServicesPageProps) {
         <section className="section-shell bg-[var(--color-brand-soft)] py-14 sm:py-16" aria-labelledby="contact-heading">
           <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-[1fr_auto] lg:items-center lg:px-8">
             <div className="max-w-2xl">
-              <h2 id="contact-heading" className="text-2xl font-bold sm:text-3xl">{t('Bring the context. We can work through the scope.', 'သင့်လုပ်ငန်းအခြေအနေကို ပြောပြပါ။ Scope ကို အတူတကွ သတ်မှတ်နိုင်ပါသည်။')}</h2>
+              <h2 id="contact-heading" className="text-2xl font-bold sm:text-3xl">{t('Bring the context. We can work through the scope.', 'သင့်လုပ်ငန်းအခြေအနေကို ပြောပြပေးပါ။ Scope ကို အတူသတ်မှတ်ကြပါမယ်။')}</h2>
               <p className="mt-4 leading-8 text-[var(--color-muted)]">
-                {t('Share your goal, current setup, essential features, and any timing constraints. Deliverables, dependencies, and responsibilities are discussed before implementation begins.', 'သင့်ရည်မှန်းချက်၊ လက်ရှိစနစ်၊ မရှိမဖြစ် Feature များနှင့် အချိန်ကန့်သတ်ချက်များကို မျှဝေပါ။ အကောင်အထည်မဖော်မီ ပေးအပ်မည့်ရလဒ်များ၊ ဆက်စပ်လိုအပ်ချက်များနှင့် တာဝန်များကို ရှင်းလင်းစွာ ဆွေးနွေးပါသည်။')}
+                {t('Share your goal, current setup, essential features, and any timing constraints. Deliverables, dependencies, and responsibilities are discussed before implementation begins.', 'သင့်ရည်မှန်းချက်၊ လက်ရှိစနစ်၊ မရှိမဖြစ် Feature တွေနဲ့ အချိန်ကန့်သတ်ချက်တွေကို ပြောပြပေးပါ။ အလုပ်မစခင် ပေးအပ်မယ့်ရလဒ်တွေ၊ လိုအပ်ချက်တွေနဲ့ တာဝန်ခွဲဝေမှုကို ရှင်းရှင်းလင်းလင်း ဆွေးနွေးသဘောတူပါတယ်။')}
               </p>
             </div>
             <Link href={localizedPath(locale, '/#contact')} className="inline-flex min-h-12 items-center justify-center gap-3 justify-self-start rounded-lg bg-[var(--color-brand)] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[var(--color-brand-deep)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-brand)]">

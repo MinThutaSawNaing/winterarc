@@ -15,7 +15,7 @@ const footerLinks = [
 
 export default function Footer({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
-  const links = footerLinks.map((item, index) => ({ name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်ုပ်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'ဖြေရှင်းချက် နမူနာများ', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
+  const links = footerLinks.map((item, index) => ({ name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Solution နမူနာများ', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
   return (
     <footer data-snow-surface="dark" className="bg-[var(--color-panel-dark)] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">
@@ -34,7 +34,7 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
               </h3>
             </div>
             <p className="mt-4 text-sm leading-7 text-slate-300">
-              {my ? 'အသုံးပြုရ ရှင်းလင်းလွယ်ကူပြီး ရေရှည်တိုးတက်မှုကို အထောက်အကူပြုသော Website၊ Platform နှင့် Software စနစ်များကို ဒီဇိုင်းရေးဆွဲ တည်ဆောက်ပေးပါသည်။' : 'Websites, platforms, and software systems designed to feel clear, credible, and ready to support long-term growth.'}
+              {my ? 'အသုံးပြုရ ရှင်းလင်းလွယ်ကူပြီး သင့်လုပ်ငန်း ရေရှည်တိုးတက်ဖို့ အထောက်အကူဖြစ်မယ့် Website၊ Platform နဲ့ Software စနစ်တွေကို ဒီဇိုင်းဆွဲ တည်ဆောက်ပေးနေပါတယ်။' : 'Websites, platforms, and software systems designed to feel clear, credible, and ready to support long-term growth.'}
             </p>
           </div>
 
@@ -90,7 +90,7 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
 
         <div className="mt-10 flex flex-col gap-6 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-slate-400">
-            &copy; {new Date().getFullYear()} Winter Arc Myanmar. {my ? 'မူပိုင်ခွင့်အားလုံးကို ထိန်းသိမ်းထားပါသည်။' : 'All rights reserved.'}
+            &copy; {new Date().getFullYear()} Winter Arc Myanmar. {my ? 'မူပိုင်ခွင့်အားလုံး ရယူထားပါသည်။' : 'All rights reserved.'}
           </p>
           <nav aria-label={my ? 'မူဝါဒများ' : 'Policies'} className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-slate-300">
             <a href={localizedPath(locale, '/privacy')} className="inline-flex min-h-11 items-center hover:text-white">{my ? 'ကိုယ်ရေးအချက်အလက် မူဝါဒ' : 'Privacy Policy'}</a>

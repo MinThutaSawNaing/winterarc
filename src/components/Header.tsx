@@ -41,7 +41,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   const pathname = usePathname()
   const homePath = localizedPath(locale, '/')
   const isHomePage = pathname === homePath || pathname === `${homePath}/`
-  const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်ုပ်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
+  const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState(isHomePage ? 'home' : '')

@@ -45,10 +45,10 @@ const services = [
 export default function Services({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
   const translations = [
-    { title: 'Web Platforms', description: 'Marketing Website၊ Portal၊ Dashboard နှင့် Custom Web App များကို ရှင်းလင်းမှု၊ စွမ်းဆောင်ရည်နှင့် ရေရှည်ထိန်းသိမ်းရလွယ်ကူမှုတို့အတွက် ဒီဇိုင်းရေးဆွဲ တည်ဆောက်ပေးပါသည်။', outcome: 'Brand ပုံရိပ် အသစ်ပြောင်းခြင်း၊ ဝန်ဆောင်မှုအသစ် မိတ်ဆက်ခြင်းနှင့် လုပ်ငန်းလည်ပတ်မှုကို ရှင်းလင်းစွာ မြင်တွေ့လိုခြင်းတို့အတွက် သင့်လျော်ပါသည်။' },
-    { title: 'Mobile Products', description: 'သပ်ရပ်သော UI/UX ဒီဇိုင်း၊ လက်တွေ့ကျသော Architecture နှင့် အသုံးပြုသူများကို အခြေခံသည့် Release အစီအစဉ်တို့ပါဝင်သော Cross-platform Mobile App များ။', outcome: 'ဖောက်သည်များအတွက် App အသစ် Launch လုပ်မည့်အဖွဲ့များ သို့မဟုတ် ကွင်းဆင်းလုပ်ငန်းသုံး စနစ်လိုအပ်သူများအတွက် သင့်လျော်ပါသည်။' },
-    { title: 'Cloud Delivery', description: 'ယုံကြည်စိတ်ချရသော Launch နှင့် ရေရှည်တိုးတက်မှုကို ပံ့ပိုးပေးမည့် Cloud Infrastructure စီမံခြင်း၊ Deployment Pipeline နှင့် တိုးချဲ့နိုင်သော Hosting ပုံစံများ။', outcome: 'စနစ်မပြတ်တောက်ရေး၊ ယုံကြည်စိတ်ချစွာ Deploy လုပ်နိုင်ရေးနှင့် နောင်တိုးချဲ့နိုင်ရေးကို အစောပိုင်းကတည်းက ဦးစားပေးလိုချိန်တွင် အသုံးဝင်ပါသည်။' },
-    { title: 'Custom Systems', description: 'သင့်လုပ်ငန်း Workflow၊ အစီရင်ခံစာလိုအပ်ချက်၊ စနစ်ချိတ်ဆက်မှုနှင့် သင့်အဖွဲ့၏ လက်ရှိလုပ်ကိုင်ပုံတို့နှင့် ကိုက်ညီအောင် ဖန်တီးထားသော လုပ်ငန်းတွင်းသုံး Software။', outcome: 'မလိုအပ်သော ရှုပ်ထွေးမှုများ မတိုးစေဘဲ လက်ဖြင့်လုပ်ဆောင်နေရသော လုပ်ငန်းစဉ်များကို Digital စနစ်သို့ ပြောင်းလဲရန် သင့်လျော်ပါသည်။' },
+    { title: 'Web Platforms', description: 'Marketing Website၊ Customer Portal၊ Dashboard နဲ့ Custom Web App တွေကို ရှင်းလင်းမြန်ဆန်ပြီး ရေရှည်ထိန်းသိမ်းရလွယ်အောင် ဒီဇိုင်းဆွဲ တည်ဆောက်ပေးပါတယ်။', outcome: 'Brand ပုံရိပ် အသစ်ပြောင်းချင်တာ၊ ဝန်ဆောင်မှုအသစ် မိတ်ဆက်ချင်တာနဲ့ လုပ်ငန်းအခြေအနေကို တစ်နေရာတည်းမှာ မြင်ချင်တဲ့အဖွဲ့တွေအတွက် အသင့်တော်ဆုံးပါ။' },
+    { title: 'Mobile Products', description: 'သုံးရချောမွေ့တဲ့ UI/UX ဒီဇိုင်း၊ လက်တွေ့ကျတဲ့ Architecture နဲ့ တကယ်သုံးမယ့်သူတွေကို အခြေခံတဲ့ Release အစီအစဉ်ပါဝင်တဲ့ Cross-platform Mobile App များ။', outcome: 'Customer သုံး App အသစ်ထုတ်ချင်တဲ့အဖွဲ့တွေ ဒါမှမဟုတ် ကွင်းဆင်းဝန်ထမ်းသုံး App လိုအပ်တဲ့ လုပ်ငန်းတွေအတွက် အသင့်တော်ဆုံးပါ။' },
+    { title: 'Cloud Delivery', description: 'Launch လုပ်ချိန်မှာ စိတ်ချရပြီး လုပ်ငန်းတိုးတက်လာတာနဲ့အမျှ လိုက်ချဲ့နိုင်မယ့် Cloud Infrastructure စီမံခြင်း၊ Deployment Pipeline နဲ့ Hosting စနစ်များ။', outcome: 'စနစ်မပြတ်တောက်ဘဲ တည်ငြိမ်ဖို့၊ စိတ်ချလက်ချ Deploy လုပ်နိုင်ဖို့နဲ့ နောင်တိုးချဲ့နိုင်ဖို့ အစကတည်းက ပြင်ဆင်ချင်ချိန်မှာ အသုံးဝင်ပါတယ်။' },
+    { title: 'Custom Systems', description: 'သင့်လုပ်ငန်း Workflow၊ Report လိုအပ်ချက်၊ စနစ်ချိတ်ဆက်မှုနဲ့ သင့် Team လက်ရှိအလုပ်လုပ်ပုံအတိုင်း အံဝင်ခွင်ကျ ဖန်တီးပေးတဲ့ လုပ်ငန်းတွင်းသုံး Software များ။', outcome: 'မလိုအပ်ဘဲ မရှုပ်ထွေးစေဘဲ Manual လုပ်နေရတဲ့ အလုပ်တွေကို Digital စနစ်ပြောင်းချင်တဲ့ လုပ်ငန်းတွေအတွက် အကိုက်ညီဆုံးပါ။' },
   ]
   const localizedServices = services.map((service, index) => my ? { ...service, ...translations[index] } : service)
   return (
@@ -61,7 +61,7 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
           <div>
             <span className="section-label">{my ? 'ဝန်ဆောင်မှုများ' : 'Services'}</span>
             <h2 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-              {my ? 'ပိုမိုကောင်းမွန်သော UX နှင့် ယုံကြည်စိတ်ချရသော အကောင်အထည်ဖော်မှုအတွက် ဝန်ဆောင်မှုများ။' : 'Capabilities that deliver sharper UX and more dependable execution.'}
+              {my ? 'သုံးရလွယ်ကူတဲ့ UX နဲ့ စိတ်ချရတဲ့ လက်ရာအတွက် ဝန်ဆောင်မှုများ' : 'Capabilities that deliver sharper UX and more dependable execution.'}
             </h2>
           </div>
 
@@ -70,7 +70,7 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
               {my ? 'ပူးပေါင်းဆောင်ရွက်ပုံ' : 'Engagement approach'}
             </p>
             <p className="mt-3 text-sm leading-7 text-[var(--color-muted)] md:text-base">
-              {my ? 'ပြန့်ကျဲနေသော လိုအပ်ချက်များနှင့် မရှင်းလင်းသော UI များမှ စနစ်တကျစီစဉ်ထားပြီး တိုးချဲ့နိုင်ကာ လုပ်ငန်းကို ကောင်းစွာကိုယ်စားပြုနိုင်သော Software ဆီသို့ ကူးပြောင်းနိုင်အောင် ကူညီပေးပါသည်။' : <>We help teams move from fragmented requirements and unclear interfaces
+              {my ? 'မရှင်းမလင်းဖြစ်နေတဲ့ လိုအပ်ချက်တွေနဲ့ သုံးရခက်တဲ့ UI တွေအစား စနစ်တကျစီစဉ်ထားပြီး နောင်တိုးချဲ့လို့ရကာ သင့်လုပ်ငန်းပုံရိပ်ကို မြှင့်တင်ပေးမယ့် Software ဖြစ်လာအောင် ကူညီပေးပါတယ်။' : <>We help teams move from fragmented requirements and unclear interfaces
               toward software that feels deliberate, scalable, and ready to represent
               the business well.</>}
             </p>
@@ -100,7 +100,7 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
                 {service.outcome}
               </p>
               <a href={localizedPath(locale, `/services/${service.slug}`)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded font-semibold text-[var(--color-brand-deep)] underline underline-offset-4">
-                {my ? `${service.title} အကြောင်း လေ့လာရန်` : `Explore ${service.title.toLowerCase()}`} <span aria-hidden="true">→</span>
+                {my ? `${service.title} အကြောင်း ကြည့်ရန်` : `Explore ${service.title.toLowerCase()}`} <span aria-hidden="true">→</span>
               </a>
             </article>
           ))}

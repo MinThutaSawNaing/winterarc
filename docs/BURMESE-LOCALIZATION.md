@@ -2,27 +2,28 @@
 
 ## Voice and readability
 
-- Write for a Myanmar business audience, not as a word-for-word rendering of English.
-- Use clear, professional Burmese with short sentences. Prefer complete sentences in descriptions and concise labels for navigation and buttons.
-- Use polite written Burmese (`ပါသည်`, `နိုင်ပါသည်`) for site copy. Loli's greeting may use a warmer conversational tone; consent and privacy notices must remain precise.
-- Avoid literal English metaphors, excessive noun chains, and invented technical transliterations.
+- Write for a modern Myanmar business and tech audience — rewrite naturally in Burmese rather than translating English clause-by-clause.
+- Use **modern conversational-polite Burmese** (`ပါတယ်`, `နိုင်ပါတယ်`, `နဲ့`, `တဲ့`, `မယ့်`, `ကျွန်တော်တို့`) for marketing pages, navigation, service pages, FAQs, modals, and Loli's chat UI.
+- Use **clean, natural formal written Burmese** (`ပါသည်`, `နိုင်ပါသည်`, `နှင့်`, `သို့မဟုတ်`) for legal and policy pages (`/privacy`, `/terms`, `/cookies`), avoiding stiff textbook calques.
+- Avoid robotic translationese: never use `ကျွန်ုပ်တို့`, `ဖောက်သည်` (for B2B software clients), `Digital အတွေ့အကြုံ`, `စုစည်းညီညွတ်သော ထုတ်ကုန်`, `သင့်ပရိသတ်`, `မဟာဗျူဟာ`, or literal English metaphors.
 - Use Unicode Myanmar text. Preserve the existing Myanmar font, line-height and letter-spacing rules.
 
 ## Shared terminology
 
 | Meaning | Preferred wording |
 | --- | --- |
-| Workflow | လုပ်ငန်းစဉ် |
-| User journey | အသုံးပြုပုံအဆင့်ဆင့် |
-| Deliverables | ပေးအပ်မည့်ရလဒ်များ |
-| Custom software | လုပ်ငန်းလိုအပ်ချက်အလိုက် ဆော့ဖ်ဝဲ |
-| Handover | လွှဲပြောင်းပေးအပ်ခြင်း |
+| Workflow | Workflow / လုပ်ငန်းစဉ် |
+| User journey / flow | User Flow / အသုံးပြုပုံအဆင့်ဆင့် |
+| Deliverables | ပေးအပ်မယ့်ရလဒ်များ (policies: ပေးအပ်မည့်ရလဒ်များ) |
+| Custom software | Custom Software / လုပ်ငန်းသုံး Software |
+| Clients / customers | Client များ / Customer များ / မိတ်ဖက်လုပ်ငန်းများ |
+| Handover | Handover / လွှဲပြောင်းပေးအပ်ခြင်း |
 | Privacy policy | ကိုယ်ရေးအချက်အလက် မူဝါဒ |
 | Terms of use | အသုံးပြုမှု စည်းကမ်းချက်များ |
-| Cookie policy | ကွတ်ကီး မူဝါဒ |
-| Sensitive information | အထူးကာကွယ်ရန်လိုသော အချက်အလက်များ |
+| Cookie policy | Cookie မူဝါဒ |
+| Sensitive information | အထူးကာကွယ်ရမယ့် အချက်အလက်များ (policies: အထူးကာကွယ်ရန်လိုသော အချက်အလက်များ) |
 
-Keep brand names and familiar technical terms such as Cloud, API, SEO, SaaS, Android and iOS recognizable. Explain unfamiliar terms in context rather than forcing a Burmese equivalent. Do not translate cookie identifiers, routes, URLs or code attributes.
+Keep brand names and familiar English tech/business terms (such as Website, Mobile App, UI/UX, Cloud, API, SEO, SaaS, Scope, Timeline, Dashboard, Portal, Hosting, Domain, Android, iOS, Client, Team, Support, Maintenance) seamlessly integrated inside natural Burmese sentences. Do not translate cookie identifiers, routes, URLs or code attributes.
 
 ## Meaning and release review
 

@@ -20,9 +20,9 @@ const highlights = [
 export default function Customers({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
   const localizedHighlights = my ? [
-    'ဆေးခန်း၊ Fitness နှင့် စီးပွားရေးလုပ်ငန်း နယ်ပယ်အသီးသီးမှ မိတ်ဖက်များနှင့် လက်တွေ့ပူးပေါင်းဆောင်ရွက်မှုများ',
-    'ပရောဂျက် Milestone များ ပြီးမြောက်မှုကို ဖောက်သည်များနှင့်အတူ ၎င်းတို့၏ လုပ်ငန်းခွင်တွင် ဂုဏ်ပြုခြင်း',
-    'Launch ပြီးနောက်တွင်လည်း ရေရှည် Support ပေးခြင်း',
+    'ဆေးခန်း၊ Fitness နဲ့ စီးပွားရေးလုပ်ငန်းအသီးသီးက မိတ်ဖက်တွေနဲ့ လက်တွဲလုပ်ဆောင်မှုများ',
+    'ပရောဂျက် Milestone တစ်ခုချင်းစီ အောင်မြင်မှုကို Client တွေနဲ့အတူ လက်တွေ့မျှဝေဂုဏ်ယူခြင်း',
+    'Launch ပြီးသွားတဲ့နောက်မှာလည်း ရေရှည် Support ပေးခြင်း',
   ] : highlights
   return (
     <section
@@ -32,16 +32,16 @@ export default function Customers({ locale = 'en' }: { locale?: Locale }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-12 flex flex-col gap-5 md:max-w-3xl">
           <Reveal>
-            <span className="section-label">{my ? 'ကျွန်ုပ်တို့၏ ဖောက်သည်များ' : 'Our Customers'}</span>
+            <span className="section-label">{my ? 'ကျွန်တော်တို့ရဲ့ Client များ' : 'Our Customers'}</span>
           </Reveal>
           <Reveal delay={0.06}>
             <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-              {my ? 'ရှင်းလင်းတိကျမှုနှင့် ဂရုတစိုက် အကောင်အထည်ဖော်မှုကို ယုံကြည်သော Winter Arc Myanmar ၏ မိတ်ဖက်များ။' : 'Partners who trust Winter Arc Myanmar to deliver with clarity and care.'}
+              {my ? 'ရှင်းလင်းတိကျပြီး စိတ်ချရတဲ့ လက်ရာကို ယုံကြည်ရွေးချယ်ကြတဲ့ မိတ်ဖက်လုပ်ငန်းများ' : 'Partners who trust Winter Arc Myanmar to deliver with clarity and care.'}
             </h2>
           </Reveal>
           <Reveal delay={0.1}>
             <p className="max-w-2xl text-sm leading-7 text-[var(--color-muted)] sm:text-base">
-              {my ? 'သွားဆေးခန်းများမှ Fitness Brand များနှင့် တိုးတက်နေသော လုပ်ငန်းများအထိ၊ တင်ပြဆွေးနွေးချိန်တွင် ယုံကြည်မှုရရှိပြီး လက်တွေ့အသုံးပြုချိန်တွင်လည်း ထိရောက်စွာ အလုပ်လုပ်နိုင်သော Digital ထုတ်ကုန်များကို တည်ဆောက်ပေးပါသည်။' : <>From dental centers to fitness brands and growing businesses, we build
+              {my ? 'သွားဆေးခန်းတွေကနေ Fitness Brand တွေနဲ့ တိုးတက်နေတဲ့ လုပ်ငန်းတွေအထိ မြင်လိုက်တာနဲ့ ယုံကြည်စိတ်ချရပြီး လက်တွေ့သုံးရာမှာလည်း တကယ်အလုပ်ဖြစ်တဲ့ Software တွေကို တည်ဆောက်ပေးနေပါတယ်။' : <>From dental centers to fitness brands and growing businesses, we build
               digital products that earn confidence in the room and perform in production.</>}
             </p>
           </Reveal>

@@ -252,7 +252,7 @@ export default function MobileNav({
                             </span>
                             {isActive && (
                               <span className="mt-0.5 block text-[0.68rem] font-medium text-[var(--color-brand)]">
-                                {locale === 'my' ? 'ယခုကြည့်နေသော အပိုင်း' : 'Current section'}
+                                {locale === 'my' ? 'ယခုကြည့်နေတဲ့ အပိုင်း' : 'Current section'}
                               </span>
                             )}
                           </span>
@@ -286,7 +286,7 @@ export default function MobileNav({
               variants={footerVariants}
             >
               <p className="mb-3 text-center text-[0.68rem] font-medium uppercase tracking-[0.16em] text-[var(--color-muted)]">
-                {locale === 'my' ? 'ပရောဂျက်တစ်ခု စတင်ရန် အသင့်ဖြစ်ပြီလား။' : 'Ready to start a project?'}
+                {locale === 'my' ? 'ပရောဂျက်တစ်ခု စတင်ဖို့ အသင့်ဖြစ်ပြီလား။' : 'Ready to start a project?'}
               </p>
               <button
                 type="button"
@@ -294,7 +294,7 @@ export default function MobileNav({
                 className="header-cta w-full justify-center py-3.5 text-sm"
               >
                 <CalendarIcon />
-                {locale === 'my' ? 'ဖုန်းဖြင့် ဆွေးနွေးရန် အချိန်ညှိပါ' : 'Book a Call'}
+                {locale === 'my' ? 'ဖုန်းဖြင့် ဆွေးနွေးရန်' : 'Book a Call'}
               </button>
             </motion.div>
           </motion.nav>
