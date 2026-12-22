@@ -13,7 +13,7 @@ export const TABLES = {
 export const PHOTO_BUCKET_ID = 'ticket_photos'
 
 export const SESSION_COOKIE_NAME = 'wa_ticket_session'
-export const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days
+export const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 2 // 2 days (re-login required after 2 days)
 
 // Dynamic photo retention options: 3 days, 7 days, 14 days, 1 month (30 days)
 export const VALID_RETENTION_DAYS = [3, 7, 14, 30] as const

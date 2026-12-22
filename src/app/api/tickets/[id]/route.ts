@@ -3,6 +3,7 @@ import { ID, Query } from 'node-appwrite'
 import { createAdminClient } from '@/lib/appwrite'
 import { getSessionUser, verifySameOrigin } from '@/lib/tickets/auth'
 import {
+  PHOTO_BUCKET_ID,
   PRIORITY_LABELS,
   STATUS_LABELS,
   TABLES,
@@ -193,4 +194,91 @@ export async function PATCH(
   })
 
   return NextResponse.json({ ticket, syncVersion })
+}
+
+export async function DELETE(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  if (!verifySameOrigin(request)) {
+    return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 })
+  }
+
+  const user = await getSessionUser()
+  if (!user || !user.isAdmin) {
+    return NextResponse.json(
+      { error: 'Only Admin accounts can delete tickets.' },
+      { status: 403 }
+    )
+  }
+
+  const { id } = await context.params
+  const { tablesDB, storage } = createAdminClient()
+
+  try {
+    await tablesDB.getRow({
+      databaseId: TICKET_DB_ID,
+      tableId: TABLES.tickets,
+      rowId: id,
+    })
+  } catch {
+    return NextResponse.json({ error: 'Ticket not found.' }, { status: 404 })
+  }
+
+  // 1. Delete all messages belonging to this ticket
+  const msgRes = await tablesDB.listRows({
+    databaseId: TICKET_DB_ID,
+    tableId: TABLES.messages,
+    queries: [Query.equal('ticketId', id), Query.limit(200)],
+  })
+  for (const m of msgRes.rows) {
+    try {
+      await tablesDB.deleteRow({
+        databaseId: TICKET_DB_ID,
+        tableId: TABLES.messages,
+        rowId: m.$id,
+      })
+    } catch {
+      // Continue deleting remaining messages
+    }
+  }
+
+  // 2. Delete all attachments (files + metadata rows) belonging to this ticket
+  const attRes = await tablesDB.listRows({
+    databaseId: TICKET_DB_ID,
+    tableId: TABLES.attachments,
+    queries: [Query.equal('ticketId', id), Query.limit(100)],
+  })
+  for (const a of attRes.rows) {
+    const fileId = String(a.fileId || '')
+    if (fileId) {
+      try {
+        await storage.deleteFile(PHOTO_BUCKET_ID, fileId)
+      } catch {
+        // Ignore if file was already removed
+      }
+    }
+    try {
+      await tablesDB.deleteRow({
+        databaseId: TICKET_DB_ID,
+        tableId: TABLES.attachments,
+        rowId: a.$id,
+      })
+    } catch {
+      // Continue
+    }
+  }
+
+  // 3. Delete the ticket row itself
+  await tablesDB.deleteRow({
+    databaseId: TICKET_DB_ID,
+    tableId: TABLES.tickets,
+    rowId: id,
+  })
+
+  const syncVersion = await bumpSyncState(id, 'ticket.deleted', {
+    deletedBy: user.email,
+  })
+
+  return NextResponse.json({ ok: true, deletedId: id, syncVersion })
 }

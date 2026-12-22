@@ -97,6 +97,8 @@ export default function EngineerPortal({
   const [uploadingReply, setUploadingReply] = useState(false)
   const [sendingReply, setSendingReply] = useState(false)
   const [updatingTicket, setUpdatingTicket] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
+  const [deletingTicket, setDeletingTicket] = useState(false)
   const [actionMsg, setActionMsg] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
@@ -188,6 +190,7 @@ export default function EngineerPortal({
 
   useEffect(() => {
     if (selectedId) {
+      setConfirmDeleteId(null)
       fetchTicketDetail(selectedId)
     } else {
       setSelectedTicket(null)
@@ -317,6 +320,25 @@ export default function EngineerPortal({
       }
     } finally {
       setSendingReply(false)
+    }
+  }
+
+  const handleDeleteTicket = async (ticketId: string) => {
+    if (!user.isAdmin || deletingTicket) return
+    setDeletingTicket(true)
+    try {
+      const res = await fetch(`/api/tickets/${ticketId}`, { method: 'DELETE' })
+      if (res.ok) {
+        setConfirmDeleteId(null)
+        setSelectedId(null)
+        setSelectedTicket(null)
+        setMessages([])
+        setActionMsg('Ticket deleted.')
+        setTimeout(() => setActionMsg(''), 3000)
+        await fetchTickets(true)
+      }
+    } finally {
+      setDeletingTicket(false)
     }
   }
 
@@ -746,6 +768,35 @@ export default function EngineerPortal({
                         Close
                       </button>
                     )}
+                    {user.isAdmin &&
+                      (confirmDeleteId === selectedTicket.id ? (
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            disabled={deletingTicket}
+                            onClick={() => handleDeleteTicket(selectedTicket.id)}
+                            className="bg-[#991B1B] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#7F1D1D]"
+                          >
+                            {deletingTicket ? 'Deleting...' : 'Confirm Delete'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingTicket}
+                            onClick={() => setConfirmDeleteId(null)}
+                            className="border border-[#CBD5E1] bg-white px-2 py-1 text-xs text-[#52606D] hover:bg-[#F4F6F8]"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(selectedTicket.id)}
+                          className="border border-[#DC2626]/50 bg-white px-2.5 py-1 text-xs font-semibold text-[#991B1B] hover:bg-[#FEF2F2]"
+                        >
+                          Delete
+                        </button>
+                      ))}
                   </div>
                 </div>
               </div>
