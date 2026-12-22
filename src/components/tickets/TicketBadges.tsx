@@ -25,8 +25,8 @@ const PRIORITY_STYLES: Record<TicketPriority, string> = {
 }
 
 const STATUS_STYLES: Record<TicketStatus, string> = {
-  open: 'border-[#1D4ED8]/35 bg-[#EFF6FF] text-[#1E40AF]',
-  in_progress: 'border-[#4338CA]/35 bg-[#EEF2FF] text-[#3730A3]',
+  open: 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]',
+  in_progress: 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]',
   pending: 'border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]',
   done: 'border-[#047857]/35 bg-[#ECFDF5] text-[#065F46]',
   closed: 'border-[#94A3B8]/50 bg-[#F1F5F9] text-[#475569]',
@@ -163,7 +163,7 @@ export function AttachmentGallery({
             key={att.fileId}
             type="button"
             onClick={() => setPreviewUrl(src)}
-            className="group relative overflow-hidden border border-[#D8DFE6] bg-[#F4F6F8] transition hover:border-[#1D4ED8]"
+            className="group relative overflow-hidden border border-[#D5E3EE] bg-[#F4F9FC] transition hover:border-[#38BDF8]"
             title={att.name}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -173,7 +173,7 @@ export function AttachmentGallery({
               loading="lazy"
               className="h-20 w-24 object-cover"
             />
-            <span className="absolute bottom-0 inset-x-0 truncate bg-[#111827]/75 px-1.5 py-0.5 text-[10px] text-white">
+            <span className="absolute bottom-0 inset-x-0 truncate bg-[#0B1220]/80 px-1.5 py-0.5 text-[10px] text-white">
               {att.name}
             </span>
           </button>
@@ -185,7 +185,7 @@ export function AttachmentGallery({
           role="dialog"
           aria-modal="true"
           onClick={() => setPreviewUrl(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111827]/85 p-4"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0B1220]/85 p-4"
         >
           <div className="relative max-h-[90vh] max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <button

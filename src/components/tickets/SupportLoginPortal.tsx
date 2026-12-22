@@ -87,19 +87,19 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
     <main
       id="main-content"
       style={SERIF_FONT_STYLE}
-      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#0B1220]"
     >
-      <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-1 border-x border-[#D8DFE6] lg:grid-cols-12">
-        {/* Left Editorial Rail: Masthead & Dual Portal Selector */}
-        <section className="flex flex-col justify-between border-b border-[#D8DFE6] bg-[#F4F6F8] px-6 py-6 sm:px-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:py-10">
+      <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-1 border-x border-[#D5E3EE] lg:grid-cols-12">
+        {/* Left Editorial Rail: Midnight Navy Brand Panel & Dual Portal Selector */}
+        <section className="flex flex-col justify-between border-b border-[#1E293B] bg-[#0B1220] px-6 py-6 text-white sm:px-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:py-10">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#52606D]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#67E8F9]">
               Winter Arc Myanmar
             </p>
-            <h1 className="mt-2 text-3xl font-normal tracking-tight text-[#111827] sm:text-4xl">
+            <h1 className="mt-2 text-3xl font-normal tracking-tight text-white sm:text-4xl">
               {my ? 'Support & Tickets' : 'Support & Tickets'}
             </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#52606D]">
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#CBD5E1]">
               {my
                 ? 'Customer၊ Partner များနှင့် Support Engineers များအတွက် တိုက်ရိုက်ချိတ်ဆက် ဖြေရှင်းနိုင်သော Ticket စနစ်။'
                 : 'Direct correspondence and issue tracking between your team and Winter Arc Myanmar engineering.'}
@@ -107,7 +107,7 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
 
             {/* Two Portal Buttons */}
             <div className="mt-6 lg:mt-8">
-              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52606D]">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#38BDF8]">
                 {my ? 'ဝင်ရောက်မည့် အမျိုးအစား ရွေးချယ်ပါ' : 'Select Access Desk'}
               </p>
               <div
@@ -125,14 +125,22 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
                   }}
                   className={`flex flex-col items-start border px-4 py-3.5 text-left transition ${
                     portal === 'customer'
-                      ? 'border-[#1D4ED8] border-l-[3px] bg-white text-[#111827]'
-                      : 'border-[#D8DFE6] bg-white/60 text-[#52606D] hover:border-[#94A3B8] hover:bg-white'
+                      ? 'border-[#38BDF8] border-l-[3px] bg-white text-[#0B1220]'
+                      : 'border-[#1E293B] bg-[#111C30] text-[#CBD5E1] hover:border-[#38BDF8]/60 hover:bg-[#152238]'
                   }`}
                 >
-                  <span className="text-base font-bold text-[#111827]">
+                  <span
+                    className={`text-base font-bold ${
+                      portal === 'customer' ? 'text-[#0B1220]' : 'text-white'
+                    }`}
+                  >
                     Customers &amp; Partners
                   </span>
-                  <span className="mt-0.5 text-xs text-[#52606D]">
+                  <span
+                    className={`mt-0.5 text-xs ${
+                      portal === 'customer' ? 'text-[#475569]' : 'text-[#94A3B8]'
+                    }`}
+                  >
                     {my
                       ? 'Ticket အသစ်ဖွင့်ရန်၊ ဓာတ်ပုံတွဲရန်နှင့် အခြေအနေကြည့်ရန်'
                       : 'Open issues, attach screenshots, and follow engineer updates.'}
@@ -149,22 +157,14 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
                   }}
                   className={`flex flex-col items-start border px-4 py-3.5 text-left transition ${
                     portal === 'engineer'
-                      ? 'border-[#111827] border-l-[3px] bg-[#111827] text-white'
-                      : 'border-[#D8DFE6] bg-white/60 text-[#52606D] hover:border-[#94A3B8] hover:bg-white'
+                      ? 'border-[#67E8F9] border-l-[3px] bg-[#132238] text-white'
+                      : 'border-[#1E293B] bg-[#111C30] text-[#CBD5E1] hover:border-[#67E8F9]/60 hover:bg-[#152238]'
                   }`}
                 >
-                  <span
-                    className={`text-base font-bold ${
-                      portal === 'engineer' ? 'text-white' : 'text-[#111827]'
-                    }`}
-                  >
+                  <span className="text-base font-bold text-white">
                     Support Engineers
                   </span>
-                  <span
-                    className={`mt-0.5 text-xs ${
-                      portal === 'engineer' ? 'text-[#CBD5E1]' : 'text-[#52606D]'
-                    }`}
-                  >
+                  <span className="mt-0.5 text-xs text-[#94A3B8]">
                     {my
                       ? 'Ticket များကို စီမံခန့်ခွဲရန်၊ အခြေအနေပြောင်းရန်နှင့် ဖြေရှင်းရန်'
                       : 'Triage priority queues, assign owners, and resolve tickets.'}
@@ -174,9 +174,9 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="mt-4 hidden items-center justify-between border-t border-[#D8DFE6] pt-4 text-xs text-[#52606D] lg:flex">
+          <div className="mt-4 hidden items-center justify-between border-t border-[#1E293B] pt-4 text-xs text-[#94A3B8] lg:flex">
             <span className="inline-flex items-center gap-1.5">
-              <LockIcon className="h-3.5 w-3.5 text-[#111827]" />
+              <LockIcon className="h-3.5 w-3.5 text-[#67E8F9]" />
               {my
                 ? 'အကောင့်အားလုံးကို Winter Arc Myanmar မှ စီစဉ်ပေးထားပါသည်။'
                 : 'Provisioned access only. Rate-limited session authentication.'}
@@ -187,11 +187,11 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
         {/* Right Sign-In Desk */}
         <section className="flex flex-col justify-center bg-white px-6 py-6 sm:px-10 lg:col-span-6 lg:px-14">
           <div className="mx-auto w-full max-w-md">
-            <div className="border-b border-[#D8DFE6] pb-3">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+            <div className="border-b border-[#D5E3EE] pb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0284C7]">
                 {portal === 'engineer' ? 'Support Engineers' : 'Customers & Partners'}
               </p>
-              <h2 className="mt-1 text-2xl font-normal text-[#111827]">
+              <h2 className="mt-1 text-2xl font-normal text-[#0B1220]">
                 {my ? 'အကောင့်ဝင်ရောက်ရန်' : 'Sign in to continue'}
               </h2>
             </div>
@@ -251,7 +251,7 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={submitting || lockoutSec > 0}
-                  className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none disabled:bg-[#F4F6F8]"
+                  className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#0B1220] placeholder:text-[#94A3B8] focus:border-[#38BDF8] focus:outline-none disabled:bg-[#F4F9FC]"
                 />
               </div>
 
@@ -274,7 +274,7 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={submitting || lockoutSec > 0}
-                    className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-16 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none disabled:bg-[#F4F6F8]"
+                    className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-16 text-sm text-[#0B1220] placeholder:text-[#94A3B8] focus:border-[#38BDF8] focus:outline-none disabled:bg-[#F4F9FC]"
                   />
                   <button
                     type="button"
@@ -289,10 +289,10 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
               <button
                 type="submit"
                 disabled={submitting || lockoutSec > 0}
-                className={`w-full px-4 py-3 text-sm font-semibold tracking-wide text-white transition disabled:opacity-50 ${
+                className={`w-full px-4 py-3 text-sm font-semibold tracking-wide transition disabled:opacity-50 ${
                   portal === 'engineer'
-                    ? 'bg-[#111827] hover:bg-[#1F2937]'
-                    : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                    ? 'bg-[#0B1220] text-[#67E8F9] hover:bg-[#132238]'
+                    : 'bg-[#0B1220] text-white hover:bg-[#132238]'
                 }`}
               >
                 {submitting
@@ -319,7 +319,7 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
               </span>
               <Link
                 href={localizedPath(locale, '/#contact')}
-                className="font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF]"
+                className="font-semibold text-[#0284C7] underline underline-offset-4 hover:text-[#0B1220]"
               >
                 {my ? 'ဆက်သွယ်ရန်' : 'Contact Winter Arc'}
               </Link>

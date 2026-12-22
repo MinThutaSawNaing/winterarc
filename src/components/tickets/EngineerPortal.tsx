@@ -384,20 +384,20 @@ export default function EngineerPortal({
     <main
       id="main-content"
       style={SERIF_FONT_STYLE}
-      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#0B1220]"
     >
-      {/* Top Bar: Identity, Inline KPI Counters, Dynamic Photo Retention, Actions */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] bg-[#111827] px-4 py-2 text-white sm:px-6">
+      {/* Top Bar: Midnight Navy Brand Chrome */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] bg-[#0B1220] px-4 py-2 text-white sm:px-6">
         <div className="flex items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67E8F9]">
                 Support &amp; Tickets
               </span>
-              <span className="text-[#4B5563]">|</span>
-              <span className="text-xs text-[#D1D5DB]">Support Engineers</span>
+              <span className="text-[#334155]">|</span>
+              <span className="text-xs text-[#CBD5E1]">Support Engineers</span>
               {user.isAdmin && (
-                <span className="border border-[#F59E0B]/50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#FCD34D]">
+                <span className="border border-[#38BDF8]/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#67E8F9]">
                   Admin
                 </span>
               )}
@@ -408,7 +408,7 @@ export default function EngineerPortal({
           </div>
 
           {/* Inline clickable counters (saves vertical space for zero-scroll layout) */}
-          <div className="hidden items-center gap-1 border-l border-[#374151] pl-3 font-mono text-[11px] xl:flex">
+          <div className="hidden items-center gap-1 border-l border-[#1E293B] pl-3 font-mono text-[11px] xl:flex">
             {[
               { label: 'Open', val: stats.open, key: 'open' },
               { label: 'Active', val: stats.in_progress, key: 'in_progress' },
@@ -432,8 +432,8 @@ export default function EngineerPortal({
                   }}
                   className={`border px-2 py-0.5 transition ${
                     isActive
-                      ? 'border-[#93C5FD] bg-[#1D4ED8] text-white'
-                      : 'border-[#374151] bg-[#1F2937] text-[#D1D5DB] hover:border-[#6B7280]'
+                      ? 'border-[#67E8F9] bg-[#38BDF8] font-bold text-[#0B1220]'
+                      : 'border-[#1E293B] bg-[#111C30] text-[#CBD5E1] hover:border-[#38BDF8]/60'
                   }`}
                 >
                   {item.label} {item.val}
@@ -445,12 +445,12 @@ export default function EngineerPortal({
 
         <div className="flex flex-wrap items-center gap-2">
           {actionMsg && (
-            <span className="text-xs text-[#93C5FD]">{actionMsg}</span>
+            <span className="text-xs text-[#67E8F9]">{actionMsg}</span>
           )}
 
           {/* Dynamic Photo Retention Selector (3d / 7d / 14d / 1m) */}
-          <div className="flex items-center gap-1.5 border border-[#374151] bg-[#1F2937] px-2 py-1 text-xs">
-            <label htmlFor="photo-retention-select" className="text-[11px] text-[#9CA3AF]">
+          <div className="flex items-center gap-1.5 border border-[#1E293B] bg-[#111C30] px-2 py-1 text-xs">
+            <label htmlFor="photo-retention-select" className="text-[11px] text-[#94A3B8]">
               Photo Cleanup:
             </label>
             <select
@@ -460,7 +460,7 @@ export default function EngineerPortal({
               onChange={(e) =>
                 handleRetentionChange(Number(e.target.value) as PhotoRetentionDays)
               }
-              className="bg-[#1F2937] font-mono text-xs font-semibold text-white focus:outline-none"
+              className="bg-[#111C30] font-mono text-xs font-semibold text-[#67E8F9] focus:outline-none"
             >
               {VALID_RETENTION_DAYS.map((d) => (
                 <option key={d} value={d}>
@@ -473,7 +473,7 @@ export default function EngineerPortal({
           <button
             type="button"
             onClick={handleRunCleanup}
-            className="border border-[#374151] bg-[#1F2937] px-2.5 py-1 text-xs text-[#E5E7EB] hover:bg-[#374151]"
+            className="border border-[#1E293B] bg-[#111C30] px-2.5 py-1 text-xs text-[#E2E8F0] hover:border-[#38BDF8]/60"
           >
             Run Cleanup
           </button>
@@ -482,21 +482,21 @@ export default function EngineerPortal({
             <button
               type="button"
               onClick={() => setAccountsModalOpen(true)}
-              className="bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white hover:bg-[#2563EB]"
+              className="bg-[#38BDF8] px-3 py-1 text-xs font-bold text-[#0B1220] hover:bg-[#67E8F9]"
             >
               Accounts
             </button>
           )}
 
-          <span className="inline-flex items-center gap-1.5 px-1 text-xs text-[#D1D5DB]">
-            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+          <span className="inline-flex items-center gap-1.5 px-1 text-xs text-[#CBD5E1]">
+            <span className="h-2 w-2 rounded-full bg-[#67E8F9]" />
             {liveStatus === 'syncing' ? 'Syncing' : 'Live'}
           </span>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="border border-[#4B5563] px-2.5 py-1 text-xs text-[#D1D5DB] hover:bg-[#1F2937]"
+            className="border border-[#334155] px-2.5 py-1 text-xs text-[#CBD5E1] hover:bg-[#132238]"
           >
             Sign out
           </button>
@@ -596,7 +596,7 @@ export default function EngineerPortal({
                         onClick={() => setSelectedId(t.id)}
                         className={`w-full px-4 py-3 text-left transition ${
                           isSelected
-                            ? 'border-l-[3px] border-l-[#1D4ED8] bg-[#EFF6FF]/60'
+                            ? 'border-l-[3px] border-l-[#38BDF8] bg-[#F0F9FF]'
                             : 'border-l-[3px] border-l-transparent hover:bg-[#F8FAFC]'
                         }`}
                       >
@@ -664,7 +664,7 @@ export default function EngineerPortal({
                       >
                         Back
                       </button>
-                      <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                      <span className="font-mono text-xs font-bold text-[#0284C7]">
                         {selectedTicket.ticketCode}
                       </span>
                       <CategoryBadge category={selectedTicket.category} locale={locale} />
@@ -752,7 +752,7 @@ export default function EngineerPortal({
 
               {/* Scrollable Thread */}
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-5 py-4">
-                <div className="border border-[#D8DFE6] border-l-[3px] border-l-[#1D4ED8] bg-[#F8FAFC] p-3.5">
+                <div className="border border-[#D5E3EE] border-l-[3px] border-l-[#38BDF8] bg-[#F4F9FC] p-3.5">
                   <div className="flex items-center justify-between text-xs text-[#52606D]">
                     <span className="font-bold text-[#111827]">
                       {selectedTicket.customerName}{' '}
@@ -801,11 +801,11 @@ export default function EngineerPortal({
                               Internal Note
                             </span>
                           ) : isEng ? (
-                            <span className="border border-[#111827] bg-[#111827] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                            <span className="border border-[#0B1220] bg-[#0B1220] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#67E8F9]">
                               Support Engineer
                             </span>
                           ) : (
-                            <span className="border border-[#1D4ED8]/30 bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#1D4ED8]">
+                            <span className="border border-[#38BDF8] bg-[#F0F9FF] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#0B1220]">
                               Customer
                             </span>
                           )}
@@ -922,7 +922,7 @@ export default function EngineerPortal({
                       className={`px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50 ${
                         isInternal
                           ? 'bg-[#A16207] hover:bg-[#854D0E]'
-                          : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                          : 'bg-[#0B1220] hover:bg-[#132238]'
                       }`}
                     >
                       {sendingReply ? 'Sending' : isInternal ? 'Save Note' : 'Send'}
@@ -1091,7 +1091,7 @@ export default function EngineerPortal({
                 <button
                   type="submit"
                   disabled={creatingAcc}
-                  className="bg-[#1D4ED8] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
+                  className="bg-[#0B1220] px-4 py-1.5 text-xs font-semibold text-[#67E8F9] hover:bg-[#132238] disabled:opacity-50"
                 >
                   {creatingAcc ? 'Creating...' : 'Create Account'}
                 </button>

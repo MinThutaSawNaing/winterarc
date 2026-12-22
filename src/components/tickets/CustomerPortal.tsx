@@ -307,23 +307,23 @@ export default function CustomerPortal({
     <main
       id="main-content"
       style={SERIF_FONT_STYLE}
-      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+      className="fixed inset-0 flex flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#0B1220]"
     >
-      {/* Compact Top Utility Bar (Zero outer scroll) */}
-      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#D8DFE6] bg-[#F4F6F8] px-4 py-2.5 sm:px-6">
+      {/* Compact Top Utility Bar (Midnight Navy Brand Chrome) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#1E293B] bg-[#0B1220] px-4 py-2.5 text-white sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#67E8F9]">
                 Support &amp; Tickets
               </span>
-              <span className="text-[#CBD5E1]">|</span>
-              <span className="text-xs text-[#52606D]">Customers &amp; Partners</span>
+              <span className="text-[#334155]">|</span>
+              <span className="text-xs text-[#CBD5E1]">Customers &amp; Partners</span>
             </div>
-            <h1 className="truncate text-lg font-bold leading-tight text-[#111827]">
+            <h1 className="truncate text-lg font-bold leading-tight text-white">
               {user.name}
               {user.org ? (
-                <span className="ml-1.5 text-sm font-normal text-[#52606D]">
+                <span className="ml-1.5 text-sm font-normal text-[#94A3B8]">
                   — {user.org}
                 </span>
               ) : null}
@@ -332,28 +332,28 @@ export default function CustomerPortal({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="hidden items-center gap-3 border-r border-[#D8DFE6] pr-3 font-mono text-xs text-[#52606D] md:flex">
+          <div className="hidden items-center gap-3 border-r border-[#1E293B] pr-3 font-mono text-xs text-[#CBD5E1] md:flex">
             <span>Total {tickets.length}</span>
-            <span className="text-[#1D4ED8]">Active {activeCount}</span>
-            <span className="text-[#065F46]">Resolved {doneCount}</span>
+            <span className="text-[#38BDF8]">Active {activeCount}</span>
+            <span className="text-[#67E8F9]">Resolved {doneCount}</span>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-xs text-[#52606D]">
-            <span className="h-2 w-2 rounded-full bg-[#059669]" />
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#CBD5E1]">
+            <span className="h-2 w-2 rounded-full bg-[#67E8F9]" />
             {liveStatus === 'syncing' ? (my ? 'အပ်ဒိတ်...' : 'Syncing') : my ? 'တိုက်ရိုက်' : 'Live'}
           </span>
 
           <button
             type="button"
             onClick={() => setNewModalOpen(true)}
-            className="bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+            className="bg-[#38BDF8] px-3.5 py-1.5 text-xs font-bold text-[#0B1220] transition hover:bg-[#67E8F9]"
           >
             {my ? '+ Ticket အသစ်ဖွင့်ရန်' : '+ New Ticket'}
           </button>
           <button
             type="button"
             onClick={handleLogout}
-            className="border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F4F6F8]"
+            className="border border-[#334155] bg-transparent px-3 py-1.5 text-xs font-semibold text-[#E2E8F0] hover:bg-[#132238]"
           >
             {my ? 'ထွက်ရန်' : 'Sign out'}
           </button>
@@ -408,7 +408,7 @@ export default function CustomerPortal({
                         onClick={() => setSelectedId(t.id)}
                         className={`w-full px-4 py-3 text-left transition ${
                           isSelected
-                            ? 'border-l-[3px] border-l-[#1D4ED8] bg-[#EFF6FF]/60'
+                            ? 'border-l-[3px] border-l-[#38BDF8] bg-[#F0F9FF]'
                             : 'border-l-[3px] border-l-transparent hover:bg-[#F8FAFC]'
                         }`}
                       >
@@ -475,7 +475,7 @@ export default function CustomerPortal({
                     >
                       Back
                     </button>
-                    <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                    <span className="font-mono text-xs font-bold text-[#0284C7]">
                       {selectedTicket.ticketCode}
                     </span>
                     <span className="text-xs text-[#52606D]">
@@ -497,7 +497,7 @@ export default function CustomerPortal({
 
               {/* Scrollable Thread */}
               <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#FFFFFF] px-5 py-4">
-                <div className="border border-[#D8DFE6] border-l-[3px] border-l-[#1D4ED8] bg-[#F8FAFC] p-3.5">
+                <div className="border border-[#D5E3EE] border-l-[3px] border-l-[#38BDF8] bg-[#F4F9FC] p-3.5">
                   <div className="flex items-center justify-between text-xs text-[#52606D]">
                     <span className="font-bold text-[#111827]">
                       {selectedTicket.customerName}
@@ -530,7 +530,7 @@ export default function CustomerPortal({
                       key={msg.id}
                       className={`border p-3.5 ${
                         isEng
-                          ? 'border-[#CBD5E1] border-l-[3px] border-l-[#111827] bg-[#F4F6F8]'
+                          ? 'border-[#CBD5E1] border-l-[3px] border-l-[#0B1220] bg-[#F4F9FC]'
                           : 'border-[#E2E8F0] bg-white'
                       }`}
                     >
@@ -538,7 +538,7 @@ export default function CustomerPortal({
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-[#111827]">{msg.authorName}</span>
                           {isEng && (
-                            <span className="border border-[#111827] bg-[#111827] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                            <span className="border border-[#0B1220] bg-[#0B1220] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#67E8F9]">
                               Support Engineer
                             </span>
                           )}
@@ -634,7 +634,7 @@ export default function CustomerPortal({
                           uploadingReply ||
                           (!replyText.trim() && replyAttachments.length === 0)
                         }
-                        className="bg-[#1D4ED8] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
+                        className="bg-[#0B1220] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#132238] disabled:opacity-50"
                       >
                         {sendingReply
                           ? my
@@ -831,7 +831,7 @@ export default function CustomerPortal({
                 <button
                   type="submit"
                   disabled={creating || uploadingNew}
-                  className="bg-[#1D4ED8] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
+                  className="bg-[#0B1220] px-5 py-2 text-xs font-semibold text-white hover:bg-[#132238] disabled:opacity-50"
                 >
                   {creating
                     ? my
