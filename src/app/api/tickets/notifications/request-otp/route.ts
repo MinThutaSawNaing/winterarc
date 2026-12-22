@@ -42,6 +42,13 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  if (user.notifyEnabled && user.notifyEmail?.toLowerCase() === email) {
+    return NextResponse.json(
+      { error: 'This email is already verified as your notification email.' },
+      { status: 400 }
+    )
+  }
+
   const { tablesDB } = createAdminClient()
   const now = Date.now()
 

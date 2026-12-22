@@ -23,8 +23,10 @@ export default function NotificationEmailModal({
 
   const [currentEmail, setCurrentEmail] = useState(initialEmail)
   const [enabled, setEnabled] = useState(initialEnabled)
-  const [step, setStep] = useState<'email' | 'otp'>('email')
-  const [inputEmail, setInputEmail] = useState(initialEmail)
+  const [step, setStep] = useState<'view' | 'email' | 'otp'>(
+    initialEnabled && initialEmail ? 'view' : 'email'
+  )
+  const [inputEmail, setInputEmail] = useState('')
   const [otpCode, setOtpCode] = useState('')
   const [sendingOtp, setSendingOtp] = useState(false)
   const [verifying, setVerifying] = useState(false)
@@ -37,16 +39,19 @@ export default function NotificationEmailModal({
     if (!open) return
     setError('')
     setSuccess('')
+    setOtpCode('')
     fetch('/api/tickets/notifications', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return
-        setCurrentEmail(data.notifyEmail || '')
-        setEnabled(Boolean(data.notifyEnabled))
-        if (!inputEmail && data.notifyEmail) setInputEmail(data.notifyEmail)
+        const email = data.notifyEmail || ''
+        const isOn = Boolean(data.notifyEnabled && email)
+        setCurrentEmail(email)
+        setEnabled(isOn)
+        setStep(isOn ? 'view' : 'email')
+        setInputEmail('')
       })
       .catch(() => {})
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
   useEffect(() => {
@@ -117,7 +122,8 @@ export default function NotificationEmailModal({
       }
       setCurrentEmail(data.notifyEmail)
       setEnabled(true)
-      setStep('email')
+      setStep('view')
+      setInputEmail('')
       setOtpCode('')
       setSuccess(
         my
@@ -169,7 +175,17 @@ export default function NotificationEmailModal({
               Push Notifications
             </p>
             <h2 className="mt-0.5 text-xl font-bold text-[#0B1220]">
-              {my ? 'အီးမေးလ်အကြောင်းကြားချက် ထည့်ရန်' : 'Add Email for Push Notifications'}
+              {enabled && step === 'view'
+                ? my
+                  ? 'အီးမေးလ်အကြောင်းကြားချက်'
+                  : 'Email Push Notifications'
+                : enabled
+                  ? my
+                    ? 'လက်ရှိအီးမေးလ် ပြောင်းလဲရန်'
+                    : 'Change Current Email'
+                  : my
+                    ? 'အီးမေးလ်အကြောင်းကြားချက် ထည့်ရန်'
+                    : 'Add Email for Push Notifications'}
             </h2>
           </div>
           <button
@@ -182,12 +198,12 @@ export default function NotificationEmailModal({
           </button>
         </div>
 
-        {/* Active verified email banner */}
+        {/* Active verified email banner (limit: 1 email per user) */}
         {enabled && currentEmail && (
           <div className="mt-4 flex items-center justify-between gap-2 border border-[#38BDF8] border-l-[3px] border-l-[#0B1220] bg-[#F4F9FC] px-3.5 py-2.5 text-xs">
             <div className="min-w-0">
               <p className="font-semibold uppercase tracking-[0.08em] text-[#0284C7]">
-                {my ? 'အတည်ပြုပြီး အီးမေးလ်' : 'Verified Notification Email'}
+                {my ? 'အတည်ပြုပြီး အီးမေးလ် (၁ ခုသာ)' : 'Verified Notification Email'}
               </p>
               <p className="truncate font-mono text-sm font-bold text-[#0B1220]">
                 {currentEmail}
@@ -215,16 +231,56 @@ export default function NotificationEmailModal({
           </div>
         )}
 
-        {step === 'email' ? (
-          <form onSubmit={handleRequestOtp} className="mt-4 space-y-3.5">
+        {step === 'view' && enabled ? (
+          <div className="mt-4 space-y-4">
             <p className="text-xs leading-relaxed text-[#52606D]">
               {my
-                ? 'Ticket အသစ်၊ ပြန်ကြားချက်နှင့် အခြေအနေပြောင်းလဲမှုတိုင်းကို အီးမေးလ်ဖြင့် ချက်ချင်းလက်ခံရယူရန် သင့်အီးမေးလ်ကို ထည့်ပြီး ဂဏန်း ၆ လုံးကုဒ်ဖြင့် အတည်ပြုပါ။'
-                : 'Receive instant email updates whenever a ticket is created, replied to, or updated. We will send a 6-digit verification code to confirm ownership.'}
+                ? 'အကောင့်တစ်ခုလျှင် အကြောင်းကြားချက်အီးမေးလ် ၁ ခုသာ ထည့်သွင်းနိုင်ပါသည်။ အခြားအီးမေးလ်သို့ ပြောင်းလဲလိုပါက အောက်ပါခလုတ်ကို နှိပ်ပါ။'
+                : 'Each account supports one verified notification email. Ticket updates and replies are sent automatically to the address above.'}
+            </p>
+            <div className="flex items-center justify-end gap-2 border-t border-[#D5E3EE] pt-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#F4F9FC]"
+              >
+                {my ? 'ပိတ်ရန်' : 'Close'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setError('')
+                  setSuccess('')
+                  setInputEmail('')
+                  setStep('email')
+                }}
+                className="bg-[#0B1220] px-5 py-2 text-xs font-semibold text-[#67E8F9] hover:bg-[#132238]"
+              >
+                {my ? 'လက်ရှိအီးမေးလ် ပြောင်းရန်' : 'Change Current Email'}
+              </button>
+            </div>
+          </div>
+        ) : step === 'email' ? (
+          <form onSubmit={handleRequestOtp} className="mt-4 space-y-3.5">
+            <p className="text-xs leading-relaxed text-[#52606D]">
+              {enabled
+                ? my
+                  ? 'အီးမေးလ်အသစ်ကို ထည့်ပြီး ဂဏန်း ၆ လုံးကုဒ်ဖြင့် အတည်ပြုပါ။ အတည်ပြုပြီးပါက လက်ရှိအီးမေးလ်ကို အစားထိုးသွားပါမည်။'
+                  : 'Enter your new notification email address. Verifying the 6-digit code will replace your current notification email.'
+                : my
+                  ? 'Ticket အသစ်၊ ပြန်ကြားချက်နှင့် အခြေအနေပြောင်းလဲမှုတိုင်းကို အီးမေးလ်ဖြင့် ချက်ချင်းလက်ခံရယူရန် အီးမေးလ် ၁ ခုထည့်ပြီး ဂဏန်း ၆ လုံးကုဒ်ဖြင့် အတည်ပြုပါ။'
+                  : 'Receive instant email updates whenever a ticket is created, replied to, or updated. Each account supports one verified email.'}
             </p>
             <div>
               <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[#52606D]">
-                {my ? 'အကြောင်းကြားချက်လက်ခံမည့် အီးမေးလ်' : 'Notification Email Address'} *
+                {enabled
+                  ? my
+                    ? 'အီးမေးလ်အသစ်'
+                    : 'New Notification Email Address'
+                  : my
+                    ? 'အကြောင်းကြားချက်လက်ခံမည့် အီးမေးလ်'
+                    : 'Notification Email Address'}{' '}
+                *
               </label>
               <input
                 type="email"
@@ -239,10 +295,18 @@ export default function NotificationEmailModal({
             <div className="flex items-center justify-end gap-2 border-t border-[#D5E3EE] pt-3">
               <button
                 type="button"
-                onClick={onClose}
+                onClick={() => {
+                  if (enabled) {
+                    setError('')
+                    setSuccess('')
+                    setStep('view')
+                  } else {
+                    onClose()
+                  }
+                }}
                 className="border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#0B1220] hover:bg-[#F4F9FC]"
               >
-                {my ? 'ပိတ်ရန်' : 'Close'}
+                {enabled ? (my ? 'ပယ်ဖျက်ရန်' : 'Cancel') : my ? 'ပိတ်ရန်' : 'Close'}
               </button>
               <button
                 type="submit"
