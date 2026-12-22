@@ -180,6 +180,9 @@ async function main() {
   await ignoreAlreadyExists('sync_state.lastEventType', () =>
     tablesDB.createStringColumn(DB_ID, 'sync_state', 'lastEventType', 40, false, '')
   )
+  await ignoreAlreadyExists('sync_state.photoRetentionDays', () =>
+    tablesDB.createIntegerColumn(DB_ID, 'sync_state', 'photoRetentionDays', false, 1, 365, 3)
+  )
 
   console.log('3. Waiting for columns to become available...')
   await Promise.all([

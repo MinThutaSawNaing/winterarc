@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
       lastEventAt: state.lastEventAt,
       lastTicketId: state.lastTicketId,
       lastEventType: state.lastEventType,
+      photoRetentionDays: state.photoRetentionDays,
     },
     {
       headers: {

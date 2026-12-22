@@ -5,12 +5,13 @@ import { createAdminClient } from '@/lib/appwrite'
 import { getSessionUser, verifySameOrigin } from '@/lib/tickets/auth'
 import {
   ALLOWED_PHOTO_TYPES,
+  DAY_MS,
   MAX_PHOTO_SIZE_BYTES,
   PHOTO_BUCKET_ID,
-  PHOTO_TTL_MS,
   TABLES,
   TICKET_DB_ID,
 } from '@/lib/tickets/constants'
+import { getPhotoRetentionDays } from '@/lib/tickets/sync'
 
 export async function POST(request: NextRequest) {
   if (!verifySameOrigin(request)) {
@@ -50,10 +51,11 @@ export async function POST(request: NextRequest) {
     )
   }
 
+  const retentionDays = await getPhotoRetentionDays()
   const buffer = Buffer.from(await file.arrayBuffer())
   const safeName = (file.name || 'photo.webp').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120)
   const fileId = ID.unique()
-  const expiresAt = new Date(Date.now() + PHOTO_TTL_MS).toISOString()
+  const expiresAt = new Date(Date.now() + retentionDays * DAY_MS).toISOString()
 
   const { storage, tablesDB } = createAdminClient()
   await storage.createFile(

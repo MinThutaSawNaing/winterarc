@@ -4,28 +4,34 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { localizedPath, type Locale } from '@/lib/i18n'
 import {
+  DEFAULT_PHOTO_RETENTION_DAYS,
   PRIORITY_LABELS,
+  RETENTION_LABELS,
   STATUS_LABELS,
   VALID_PRIORITIES,
+  VALID_RETENTION_DAYS,
   VALID_STATUSES,
+  type PhotoRetentionDays,
 } from '@/lib/tickets/constants'
 import { compressTicketImage } from '@/lib/tickets/compress-image'
 import { generateStrongPassword } from '@/lib/tickets/password'
 import type {
   AttachmentMeta,
   TicketMessageRecord,
-  TicketPriority,
   TicketRecord,
   TicketStats,
-  TicketStatus,
   TicketUser,
   UserRole,
 } from '@/lib/tickets/types'
 import {
   AttachmentGallery,
   CategoryBadge,
+  CloseIcon,
   formatRelativeTime,
+  LockIcon,
+  PaperclipIcon,
   PriorityBadge,
+  SERIF_FONT_STYLE,
   StatusBadge,
 } from './TicketBadges'
 
@@ -68,6 +74,12 @@ export default function EngineerPortal({
   const [loadingList, setLoadingList] = useState(true)
   const [loadingDetail, setLoadingDetail] = useState(false)
 
+  // Dynamic photo retention (3, 7, 14, 30 days)
+  const [retentionDays, setRetentionDays] = useState<PhotoRetentionDays>(
+    DEFAULT_PHOTO_RETENTION_DAYS
+  )
+  const [savingRetention, setSavingRetention] = useState(false)
+
   // Filters
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
@@ -88,7 +100,7 @@ export default function EngineerPortal({
   const [actionMsg, setActionMsg] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
-  // Accounts Provisioning Modal
+  // Accounts Provisioning Modal (Admin only)
   const [accountsModalOpen, setAccountsModalOpen] = useState(false)
   const [accounts, setAccounts] = useState<AccountItem[]>([])
   const [loadingAccounts, setLoadingAccounts] = useState(false)
@@ -140,6 +152,9 @@ export default function EngineerPortal({
         if (typeof data.syncVersion === 'number') {
           syncVersionRef.current = data.syncVersion
         }
+        if (data.photoRetentionDays) {
+          setRetentionDays(data.photoRetentionDays)
+        }
       } finally {
         if (!silent) setLoadingList(false)
       }
@@ -180,7 +195,7 @@ export default function EngineerPortal({
     }
   }, [selectedId, fetchTicketDetail])
 
-  // Real-time live sync loop (checks /api/tickets/events every 3s, pauses when hidden)
+  // Real-time live sync loop
   useEffect(() => {
     let active = true
     const checkSync = async () => {
@@ -191,6 +206,9 @@ export default function EngineerPortal({
         })
         if (!res.ok) return
         const data = await res.json()
+        if (data.photoRetentionDays) {
+          setRetentionDays(data.photoRetentionDays)
+        }
         if (data.changed) {
           setLiveStatus('syncing')
           syncVersionRef.current = data.version
@@ -201,7 +219,7 @@ export default function EngineerPortal({
           setLiveStatus('live')
         }
       } catch {
-        // Ignore transient network errors
+        // Ignore transient errors
       }
     }
 
@@ -214,6 +232,25 @@ export default function EngineerPortal({
       window.removeEventListener('focus', onFocus)
     }
   }, [fetchTickets, fetchTicketDetail, selectedId])
+
+  const handleRetentionChange = async (days: PhotoRetentionDays) => {
+    setSavingRetention(true)
+    setActionMsg('')
+    try {
+      const res = await fetch('/api/tickets/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photoRetentionDays: days }),
+      })
+      if (res.ok) {
+        setRetentionDays(days)
+        setActionMsg(`Photo retention set to ${RETENTION_LABELS[days].en}`)
+        setTimeout(() => setActionMsg(''), 3500)
+      }
+    } finally {
+      setSavingRetention(false)
+    }
+  }
 
   const patchTicket = async (payload: Record<string, unknown>) => {
     if (!selectedId || updatingTicket) return
@@ -289,8 +326,8 @@ export default function EngineerPortal({
       const res = await fetch('/api/tickets/cleanup', { method: 'POST' })
       const data = await res.json()
       if (res.ok) {
-        setActionMsg(`Cleanup done: ${data.deleted || 0} expired photo(s) deleted.`)
-        setTimeout(() => setActionMsg(''), 4000)
+        setActionMsg(`Removed ${data.deleted || 0} expired photo(s).`)
+        setTimeout(() => setActionMsg(''), 3500)
       }
     } catch {
       setActionMsg('Cleanup failed.')
@@ -322,7 +359,7 @@ export default function EngineerPortal({
         setCreatingAcc(false)
         return
       }
-      setAccSuccess(`Account created for ${data.account.email} (${data.account.role}).`)
+      setAccSuccess(`Account provisioned for ${data.account.email}.`)
       setNewAccName('')
       setNewAccEmail('')
       setNewAccPassword('')
@@ -344,604 +381,602 @@ export default function EngineerPortal({
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-slate-50 pt-20 pb-12">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        {/* Top bar */}
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-4 text-white shadow-sm sm:p-5">
+    <main
+      id="main-content"
+      style={SERIF_FONT_STYLE}
+      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+    >
+      {/* Top Bar: Identity, Inline KPI Counters, Dynamic Photo Retention, Actions */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-[#1F2937] bg-[#111827] px-4 py-2 text-white sm:px-6">
+        <div className="flex items-center gap-3">
           <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-xs font-semibold text-cyan-300">
-                Support Engineers Console
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#93C5FD]">
+                Support &amp; Tickets
               </span>
+              <span className="text-[#4B5563]">|</span>
+              <span className="text-xs text-[#D1D5DB]">Support Engineers</span>
               {user.isAdmin && (
-                <span className="rounded-full bg-amber-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-300">
+                <span className="border border-[#F59E0B]/50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#FCD34D]">
                   Admin
                 </span>
               )}
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-300">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
-                {liveStatus === 'syncing' ? 'Syncing...' : 'Live Sync'}
-              </span>
             </div>
-            <h1 className="mt-1.5 font-[var(--font-display)] text-2xl font-bold">
+            <h1 className="text-base font-bold leading-tight text-white">
               {user.name}
-              <span className="ml-2 text-sm font-normal text-slate-400">
-                ({user.email})
-              </span>
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {actionMsg && (
-              <span className="rounded-lg bg-slate-800 px-3 py-1.5 text-xs text-cyan-300">
-                {actionMsg}
-              </span>
-            )}
-            {user.isAdmin && (
-              <button
-                type="button"
-                onClick={() => setAccountsModalOpen(true)}
-                className="rounded-xl bg-cyan-500 px-3.5 py-2 text-xs font-bold text-slate-950 transition hover:bg-cyan-400"
-              >
-                + {my ? 'အကောင့်များ စီမံရန်' : 'Manage Accounts'}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleRunCleanup}
-              className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-700"
-              title="Delete photos older than 3 days"
-            >
-              🗑️ {my ? '၃ ရက်ကျော်ပုံဖျက်' : 'Cleanup Photos'}
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-slate-700 bg-transparent px-3 py-2 text-xs font-semibold text-slate-300 transition hover:bg-slate-800"
-            >
-              {my ? 'ထွက်ရန်' : 'Sign Out'}
-            </button>
+          {/* Inline clickable counters (saves vertical space for zero-scroll layout) */}
+          <div className="hidden items-center gap-1 border-l border-[#374151] pl-3 font-mono text-[11px] xl:flex">
+            {[
+              { label: 'Open', val: stats.open, key: 'open' },
+              { label: 'Active', val: stats.in_progress, key: 'in_progress' },
+              { label: 'Pending', val: stats.pending, key: 'pending' },
+              { label: 'Done', val: stats.done, key: 'done' },
+              { label: 'Closed', val: stats.closed, key: 'closed' },
+              { label: 'High', val: stats.highPriority, key: 'high' },
+            ].map((item) => {
+              const isActive =
+                item.key === 'high' ? priorityFilter === 'high' : statusFilter === item.key
+              return (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => {
+                    if (item.key === 'high') {
+                      setPriorityFilter((p) => (p === 'high' ? 'all' : 'high'))
+                    } else {
+                      setStatusFilter((s) => (s === item.key ? 'all' : item.key))
+                    }
+                  }}
+                  className={`border px-2 py-0.5 transition ${
+                    isActive
+                      ? 'border-[#93C5FD] bg-[#1D4ED8] text-white'
+                      : 'border-[#374151] bg-[#1F2937] text-[#D1D5DB] hover:border-[#6B7280]'
+                  }`}
+                >
+                  {item.label} {item.val}
+                </button>
+              )
+            })}
           </div>
         </div>
 
-        {/* KPI Cards */}
-        <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            { label: 'Open', value: stats.open, color: 'text-blue-700', filter: 'open' },
-            { label: 'In Progress', value: stats.in_progress, color: 'text-indigo-700', filter: 'in_progress' },
-            { label: 'Pending', value: stats.pending, color: 'text-amber-700', filter: 'pending' },
-            { label: 'Done', value: stats.done, color: 'text-emerald-700', filter: 'done' },
-            { label: 'Closed', value: stats.closed, color: 'text-slate-600', filter: 'closed' },
-            { label: 'High Priority', value: stats.highPriority, color: 'text-rose-600', filter: 'high' },
-          ].map((card) => (
-            <button
-              key={card.label}
-              type="button"
-              onClick={() => {
-                if (card.filter === 'high') {
-                  setPriorityFilter((prev) => (prev === 'high' ? 'all' : 'high'))
-                } else {
-                  setStatusFilter((prev) => (prev === card.filter ? 'all' : card.filter))
-                }
-              }}
-              className="rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-xs transition hover:border-blue-300"
+        <div className="flex flex-wrap items-center gap-2">
+          {actionMsg && (
+            <span className="text-xs text-[#93C5FD]">{actionMsg}</span>
+          )}
+
+          {/* Dynamic Photo Retention Selector (3d / 7d / 14d / 1m) */}
+          <div className="flex items-center gap-1.5 border border-[#374151] bg-[#1F2937] px-2 py-1 text-xs">
+            <label htmlFor="photo-retention-select" className="text-[11px] text-[#9CA3AF]">
+              Photo Cleanup:
+            </label>
+            <select
+              id="photo-retention-select"
+              disabled={savingRetention}
+              value={retentionDays}
+              onChange={(e) =>
+                handleRetentionChange(Number(e.target.value) as PhotoRetentionDays)
+              }
+              className="bg-[#1F2937] font-mono text-xs font-semibold text-white focus:outline-none"
             >
-              <p className="text-xs font-medium text-slate-500">{card.label}</p>
-              <p className={`mt-1 text-2xl font-bold ${card.color}`}>{card.value}</p>
-            </button>
-          ))}
-        </div>
+              {VALID_RETENTION_DAYS.map((d) => (
+                <option key={d} value={d}>
+                  {RETENTION_LABELS[d][locale]}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        {/* Filter Bar */}
-        <div className="mb-5 flex flex-wrap items-center gap-2.5 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
-          <input
-            type="search"
-            placeholder={
-              my
-                ? 'Ticket code, ခေါင်းစဉ်, Customer ရှာရန်...'
-                : 'Search ticket code, subject, customer, org...'
-            }
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:outline-none"
-          />
-
-          <select
-            aria-label="Filter by status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
+          <button
+            type="button"
+            onClick={handleRunCleanup}
+            className="border border-[#374151] bg-[#1F2937] px-2.5 py-1 text-xs text-[#E5E7EB] hover:bg-[#374151]"
           >
-            <option value="all">All Statuses</option>
-            {VALID_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s][locale]}
-              </option>
-            ))}
-          </select>
+            Run Cleanup
+          </button>
 
-          <select
-            aria-label="Filter by priority"
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
-          >
-            <option value="all">All Priorities</option>
-            {VALID_PRIORITIES.map((p) => (
-              <option key={p} value={p}>
-                {PRIORITY_LABELS[p][locale]}
-              </option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter by assignee"
-            value={assigneeFilter}
-            onChange={(e) => setAssigneeFilter(e.target.value)}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700"
-          >
-            <option value="all">All Assignees</option>
-            <option value="mine">Assigned to Me</option>
-            <option value="unassigned">Unassigned ({stats.unassigned})</option>
-          </select>
-
-          {(statusFilter !== 'all' ||
-            priorityFilter !== 'all' ||
-            assigneeFilter !== 'all' ||
-            searchQuery) && (
+          {user.isAdmin && (
             <button
               type="button"
-              onClick={() => {
-                setStatusFilter('all')
-                setPriorityFilter('all')
-                setAssigneeFilter('all')
-                setSearchQuery('')
-              }}
-              className="rounded-xl px-2.5 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-50"
+              onClick={() => setAccountsModalOpen(true)}
+              className="bg-[#1D4ED8] px-3 py-1 text-xs font-semibold text-white hover:bg-[#2563EB]"
             >
-              Reset
+              Accounts
             </button>
           )}
-        </div>
 
-        {/* Split-pane Workbench */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Ticket Queue */}
-          <section className="lg:col-span-4">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-                <h2 className="text-sm font-bold text-slate-900">
-                  Ticket Queue ({tickets.length})
-                </h2>
-              </div>
+          <span className="inline-flex items-center gap-1.5 px-1 text-xs text-[#D1D5DB]">
+            <span className="h-2 w-2 rounded-full bg-[#10B981]" />
+            {liveStatus === 'syncing' ? 'Syncing' : 'Live'}
+          </span>
 
-              {loadingList ? (
-                <div className="p-8 text-center text-sm text-slate-500">Loading queue...</div>
-              ) : tickets.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-500">
-                  No tickets match your current filters.
-                </div>
-              ) : (
-                <ul className="divide-y divide-slate-100 max-h-[70vh] overflow-y-auto">
-                  {tickets.map((t) => {
-                    const isSelected = t.id === selectedId
-                    return (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(t.id)}
-                          className={`w-full px-4 py-3.5 text-left transition ${
-                            isSelected ? 'bg-blue-50/80' : 'hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-bold text-slate-500">
-                              {t.ticketCode}
-                            </span>
-                            <span className="text-[11px] text-slate-400">
-                              {formatRelativeTime(t.lastMessageAt, locale)}
-                            </span>
-                          </div>
-                          <p className="mt-1 line-clamp-1 text-sm font-semibold text-slate-900">
-                            {t.subject}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            {t.customerName}
-                            {t.customerOrg ? ` · ${t.customerOrg}` : ''}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <StatusBadge status={t.status} locale={locale} />
-                            <PriorityBadge priority={t.priority} locale={locale} />
-                            {t.assigneeName ? (
-                              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                                {t.assigneeName}
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-600">
-                                Unassigned
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          {/* Engineer Ticket Detail */}
-          <section className="lg:col-span-8">
-            <div className="flex min-h-[70vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              {!selectedId ? (
-                <div className="flex flex-1 flex-col items-center justify-center p-10 text-center text-slate-500">
-                  <span className="text-3xl">🛠️</span>
-                  <p className="mt-3 text-sm font-medium text-slate-700">
-                    Select a ticket from the queue to triage, reply, or update status.
-                  </p>
-                </div>
-              ) : loadingDetail || !selectedTicket ? (
-                <div className="flex flex-1 items-center justify-center p-10 text-sm text-slate-500">
-                  Loading ticket details...
-                </div>
-              ) : (
-                <>
-                  {/* Ticket Header + Controls */}
-                  <div className="border-b border-slate-100 p-5">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div>
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-xs font-bold text-blue-700">
-                            {selectedTicket.ticketCode}
-                          </span>
-                          <CategoryBadge category={selectedTicket.category} locale={locale} />
-                          <PriorityBadge priority={selectedTicket.priority} locale={locale} />
-                          <StatusBadge status={selectedTicket.status} locale={locale} />
-                        </div>
-                        <h2 className="mt-2 text-lg font-bold text-slate-900">
-                          {selectedTicket.subject}
-                        </h2>
-                        <p className="mt-1 text-xs text-slate-500">
-                          From <strong className="text-slate-700">{selectedTicket.customerName}</strong>{' '}
-                          ({selectedTicket.customerEmail})
-                          {selectedTicket.customerOrg ? ` · ${selectedTicket.customerOrg}` : ''}
-                        </p>
-                      </div>
-
-                      {/* Quick Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        {selectedTicket.assigneeId !== user.id && (
-                          <button
-                            type="button"
-                            disabled={updatingTicket}
-                            onClick={() =>
-                              patchTicket({ assigneeId: user.id, assigneeName: user.name })
-                            }
-                            className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-100"
-                          >
-                            Assign to Me
-                          </button>
-                        )}
-                        {selectedTicket.status !== 'done' && (
-                          <button
-                            type="button"
-                            disabled={updatingTicket}
-                            onClick={() => patchTicket({ status: 'done' })}
-                            className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
-                          >
-                            ✓ Mark Done
-                          </button>
-                        )}
-                        {selectedTicket.status !== 'closed' && (
-                          <button
-                            type="button"
-                            disabled={updatingTicket}
-                            onClick={() => patchTicket({ status: 'closed' })}
-                            className="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-slate-900"
-                          >
-                            Close Ticket
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Control Dropdowns */}
-                    <div className="mt-4 grid grid-cols-1 gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-3">
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                          Status
-                        </label>
-                        <select
-                          disabled={updatingTicket}
-                          value={selectedTicket.status}
-                          onChange={(e) => patchTicket({ status: e.target.value })}
-                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
-                        >
-                          {VALID_STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                              {STATUS_LABELS[s][locale]}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                          Priority
-                        </label>
-                        <select
-                          disabled={updatingTicket}
-                          value={selectedTicket.priority}
-                          onChange={(e) => patchTicket({ priority: e.target.value })}
-                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
-                        >
-                          {VALID_PRIORITIES.map((p) => (
-                            <option key={p} value={p}>
-                              {PRIORITY_LABELS[p][locale]}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="mb-1 block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                          Assigned Engineer
-                        </label>
-                        <select
-                          disabled={updatingTicket}
-                          value={selectedTicket.assigneeId}
-                          onChange={(e) => {
-                            const id = e.target.value
-                            const eng = engineers.find((x) => x.id === id)
-                            patchTicket({
-                              assigneeId: id,
-                              assigneeName: eng ? eng.name : '',
-                            })
-                          }}
-                          className="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-800"
-                        >
-                          <option value="">Unassigned</option>
-                          {engineers.map((eng) => (
-                            <option key={eng.id} value={eng.id}>
-                              {eng.name}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Conversation Thread */}
-                  <div className="flex-1 space-y-3.5 overflow-y-auto bg-slate-50/50 p-5 max-h-[46vh]">
-                    {/* Original Description */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span className="font-semibold text-slate-900">
-                          {selectedTicket.customerName}{' '}
-                          <span className="font-normal text-slate-400">(Ticket opened)</span>
-                        </span>
-                        <span>{formatRelativeTime(selectedTicket.createdAt, locale)}</span>
-                      </div>
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                        {selectedTicket.description}
-                      </p>
-                      <AttachmentGallery
-                        attachments={selectedTicket.attachments}
-                        locale={locale}
-                      />
-                    </div>
-
-                    {messages.map((msg) => {
-                      if (msg.authorRole === 'system') {
-                        return (
-                          <div key={msg.id} className="flex justify-center">
-                            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-500">
-                              {msg.body} · {formatRelativeTime(msg.createdAt, locale)}
-                            </span>
-                          </div>
-                        )
-                      }
-                      const isEng = msg.authorRole === 'engineer'
-                      return (
-                        <div
-                          key={msg.id}
-                          className={`rounded-2xl border p-4 shadow-xs ${
-                            msg.isInternal
-                              ? 'border-amber-300 bg-amber-50/70'
-                              : isEng
-                                ? 'border-cyan-200 bg-cyan-50/40'
-                                : 'border-slate-200 bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-slate-900">
-                                {msg.authorName}
-                              </span>
-                              {msg.isInternal ? (
-                                <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold text-amber-900">
-                                  🔒 Internal Note (Engineers Only)
-                                </span>
-                              ) : isEng ? (
-                                <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                  Support Engineer
-                                </span>
-                              ) : (
-                                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
-                                  Customer
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-slate-400">
-                              {formatRelativeTime(msg.createdAt, locale)}
-                            </span>
-                          </div>
-                          <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                            {msg.body}
-                          </p>
-                          <AttachmentGallery attachments={msg.attachments} locale={locale} />
-                        </div>
-                      )
-                    })}
-                    <div ref={threadEndRef} />
-                  </div>
-
-                  {/* Engineer Reply / Internal Note Form */}
-                  <form
-                    onSubmit={handleSendReply}
-                    className={`border-t border-slate-200 p-4 ${
-                      isInternal ? 'bg-amber-50/60' : 'bg-white'
-                    }`}
-                  >
-                    <div className="mb-2 flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setIsInternal(false)}
-                        className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                          !isInternal
-                            ? 'bg-slate-900 text-white'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        Public Reply
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setIsInternal(true)}
-                        className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
-                          isInternal
-                            ? 'bg-amber-500 text-slate-950'
-                            : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                        }`}
-                      >
-                        🔒 Internal Note
-                      </button>
-                    </div>
-
-                    {replyAttachments.length > 0 && (
-                      <div className="mb-2 flex flex-wrap gap-2">
-                        {replyAttachments.map((att) => (
-                          <span
-                            key={att.fileId}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs text-blue-800"
-                          >
-                            📷 {att.name}
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setReplyAttachments((prev) =>
-                                  prev.filter((a) => a.fileId !== att.fileId)
-                                )
-                              }
-                              className="ml-1 hover:text-rose-600"
-                            >
-                              ✕
-                            </button>
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <textarea
-                      rows={3}
-                      placeholder={
-                        isInternal
-                          ? 'Write an internal note visible only to Support Engineers...'
-                          : 'Write a reply to the customer...'
-                      }
-                      value={replyText}
-                      onChange={(e) => setReplyText(e.target.value)}
-                      className="w-full resize-none rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                    />
-
-                    <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                        <span>📷</span>
-                        <span>
-                          {uploadingReply ? 'Uploading...' : 'Attach Photo (3-day retention)'}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/jpeg,image/png,image/webp,image/gif"
-                          multiple
-                          disabled={uploadingReply || replyAttachments.length >= 5}
-                          onChange={handleReplyFileChange}
-                          className="hidden"
-                        />
-                      </label>
-
-                      <button
-                        type="submit"
-                        disabled={
-                          sendingReply ||
-                          uploadingReply ||
-                          (!replyText.trim() && replyAttachments.length === 0)
-                        }
-                        className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-sm disabled:opacity-50 ${
-                          isInternal
-                            ? 'bg-amber-500 text-slate-950 hover:bg-amber-400'
-                            : 'bg-blue-600 text-white hover:bg-blue-700'
-                        }`}
-                      >
-                        {sendingReply
-                          ? 'Sending...'
-                          : isInternal
-                            ? 'Save Internal Note'
-                            : 'Send Reply'}
-                      </button>
-                    </div>
-                  </form>
-                </>
-              )}
-            </div>
-          </section>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="border border-[#4B5563] px-2.5 py-1 text-xs text-[#D1D5DB] hover:bg-[#1F2937]"
+          >
+            Sign out
+          </button>
         </div>
       </div>
 
-      {/* Account Provisioning Modal (since both Customer & Engineer accounts are created by your team) */}
-      {accountsModalOpen && (
+      {/* Slim Filter Strip */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[#D8DFE6] bg-[#F4F6F8] px-4 py-2 sm:px-6">
+        <input
+          type="search"
+          placeholder="Search ticket code, subject, customer, or company..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="min-w-[200px] flex-1 border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
+        />
+        <select
+          aria-label="Filter by status"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#111827]"
+        >
+          <option value="all">All Statuses</option>
+          {VALID_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {STATUS_LABELS[s][locale]}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter by priority"
+          value={priorityFilter}
+          onChange={(e) => setPriorityFilter(e.target.value)}
+          className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#111827]"
+        >
+          <option value="all">All Priorities</option>
+          {VALID_PRIORITIES.map((p) => (
+            <option key={p} value={p}>
+              {PRIORITY_LABELS[p][locale]}
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Filter by assignee"
+          value={assigneeFilter}
+          onChange={(e) => setAssigneeFilter(e.target.value)}
+          className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs text-[#111827]"
+        >
+          <option value="all">All Assignees</option>
+          <option value="mine">Assigned to Me</option>
+          <option value="unassigned">Unassigned ({stats.unassigned})</option>
+        </select>
+        {(statusFilter !== 'all' ||
+          priorityFilter !== 'all' ||
+          assigneeFilter !== 'all' ||
+          searchQuery) && (
+          <button
+            type="button"
+            onClick={() => {
+              setStatusFilter('all')
+              setPriorityFilter('all')
+              setAssigneeFilter('all')
+              setSearchQuery('')
+            }}
+            className="px-2 py-1 text-xs font-semibold text-[#1D4ED8] underline underline-offset-2"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+
+      {/* Viewport-Locked Split Workbench */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {/* Left: Queue */}
+        <section
+          className={`flex min-h-0 flex-col border-r border-[#D8DFE6] bg-white lg:col-span-4 ${
+            selectedId ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          <div className="shrink-0 border-b border-[#D8DFE6] bg-[#F8FAFC] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52606D]">
+            Ticket Queue ({tickets.length})
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {loadingList ? (
+              <div className="p-6 text-center text-sm text-[#52606D]">Loading queue...</div>
+            ) : tickets.length === 0 ? (
+              <div className="p-6 text-center text-sm text-[#52606D]">
+                No tickets match these filters.
+              </div>
+            ) : (
+              <ul className="divide-y divide-[#E2E8F0]">
+                {tickets.map((t) => {
+                  const isSelected = t.id === selectedId
+                  return (
+                    <li key={t.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(t.id)}
+                        className={`w-full px-4 py-3 text-left transition ${
+                          isSelected
+                            ? 'border-l-[3px] border-l-[#1D4ED8] bg-[#EFF6FF]/60'
+                            : 'border-l-[3px] border-l-transparent hover:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#52606D]">
+                            {t.ticketCode}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#64748B]">
+                            {formatRelativeTime(t.lastMessageAt, locale)}
+                          </span>
+                        </div>
+                        <p className="mt-0.5 line-clamp-1 text-sm font-bold text-[#111827]">
+                          {t.subject}
+                        </p>
+                        <p className="text-xs text-[#52606D]">
+                          {t.customerName}
+                          {t.customerOrg ? ` · ${t.customerOrg}` : ''}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <StatusBadge status={t.status} locale={locale} />
+                          <PriorityBadge priority={t.priority} locale={locale} />
+                          <span className="text-[11px] text-[#52606D]">
+                            {t.assigneeName ? `· ${t.assigneeName}` : '· Unassigned'}
+                          </span>
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Right: Ticket Detail & Triage */}
+        <section
+          className={`flex min-h-0 flex-col bg-white lg:col-span-8 ${
+            selectedId ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
+          {!selectedId ? (
+            <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+              <p className="text-base font-bold text-[#111827]">
+                Select a ticket from the queue
+              </p>
+              <p className="mt-1 text-xs text-[#52606D]">
+                Update status, change priority, assign engineers, or reply in real time.
+              </p>
+            </div>
+          ) : loadingDetail || !selectedTicket ? (
+            <div className="flex flex-1 items-center justify-center text-sm text-[#52606D]">
+              Loading ticket details...
+            </div>
+          ) : (
+            <>
+              {/* Compact Triage Header */}
+              <div className="shrink-0 border-b border-[#D8DFE6] bg-[#F8FAFC] px-5 py-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(null)}
+                        className="border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs text-[#111827] lg:hidden"
+                      >
+                        Back
+                      </button>
+                      <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                        {selectedTicket.ticketCode}
+                      </span>
+                      <CategoryBadge category={selectedTicket.category} locale={locale} />
+                      <span className="text-xs text-[#52606D]">
+                        {selectedTicket.customerName} ({selectedTicket.customerEmail})
+                      </span>
+                    </div>
+                    <h2 className="mt-1 text-lg font-bold text-[#111827]">
+                      {selectedTicket.subject}
+                    </h2>
+                  </div>
+
+                  {/* Inline Controls */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <select
+                      aria-label="Ticket status"
+                      disabled={updatingTicket}
+                      value={selectedTicket.status}
+                      onChange={(e) => patchTicket({ status: e.target.value })}
+                      className="border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold text-[#111827]"
+                    >
+                      {VALID_STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {STATUS_LABELS[s][locale]}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Ticket priority"
+                      disabled={updatingTicket}
+                      value={selectedTicket.priority}
+                      onChange={(e) => patchTicket({ priority: e.target.value })}
+                      className="border border-[#CBD5E1] bg-white px-2 py-1 text-xs font-semibold text-[#111827]"
+                    >
+                      {VALID_PRIORITIES.map((p) => (
+                        <option key={p} value={p}>
+                          {PRIORITY_LABELS[p][locale]}
+                        </option>
+                      ))}
+                    </select>
+
+                    <select
+                      aria-label="Assigned engineer"
+                      disabled={updatingTicket}
+                      value={selectedTicket.assigneeId}
+                      onChange={(e) => {
+                        const id = e.target.value
+                        const eng = engineers.find((x) => x.id === id)
+                        patchTicket({ assigneeId: id, assigneeName: eng ? eng.name : '' })
+                      }}
+                      className="border border-[#CBD5E1] bg-white px-2 py-1 text-xs text-[#111827]"
+                    >
+                      <option value="">Unassigned</option>
+                      {engineers.map((eng) => (
+                        <option key={eng.id} value={eng.id}>
+                          {eng.name}
+                        </option>
+                      ))}
+                    </select>
+
+                    {selectedTicket.status !== 'done' && (
+                      <button
+                        type="button"
+                        disabled={updatingTicket}
+                        onClick={() => patchTicket({ status: 'done' })}
+                        className="bg-[#065F46] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#047857]"
+                      >
+                        Mark Done
+                      </button>
+                    )}
+                    {selectedTicket.status !== 'closed' && (
+                      <button
+                        type="button"
+                        disabled={updatingTicket}
+                        onClick={() => patchTicket({ status: 'closed' })}
+                        className="bg-[#111827] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#374151]"
+                      >
+                        Close
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* Scrollable Thread */}
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-5 py-4">
+                <div className="border border-[#D8DFE6] border-l-[3px] border-l-[#1D4ED8] bg-[#F8FAFC] p-3.5">
+                  <div className="flex items-center justify-between text-xs text-[#52606D]">
+                    <span className="font-bold text-[#111827]">
+                      {selectedTicket.customerName}{' '}
+                      <span className="font-normal text-[#52606D]">(Opened ticket)</span>
+                    </span>
+                    <span className="font-mono text-[11px]">
+                      {formatRelativeTime(selectedTicket.createdAt, locale)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#111827]">
+                    {selectedTicket.description}
+                  </p>
+                  <AttachmentGallery attachments={selectedTicket.attachments} locale={locale} />
+                </div>
+
+                {messages.map((msg) => {
+                  if (msg.authorRole === 'system') {
+                    return (
+                      <div key={msg.id} className="flex items-center gap-3 py-1">
+                        <span className="h-px flex-1 bg-[#E2E8F0]" />
+                        <span className="text-[11px] italic text-[#52606D]">
+                          {msg.body} · {formatRelativeTime(msg.createdAt, locale)}
+                        </span>
+                        <span className="h-px flex-1 bg-[#E2E8F0]" />
+                      </div>
+                    )
+                  }
+                  const isEng = msg.authorRole === 'engineer'
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`border p-3.5 ${
+                        msg.isInternal
+                          ? 'border-[#CA8A04]/40 border-l-[3px] border-l-[#CA8A04] bg-[#FEFCE8]'
+                          : isEng
+                            ? 'border-[#CBD5E1] border-l-[3px] border-l-[#111827] bg-[#F4F6F8]'
+                            : 'border-[#E2E8F0] bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#111827]">{msg.authorName}</span>
+                          {msg.isInternal ? (
+                            <span className="inline-flex items-center gap-1 border border-[#CA8A04]/50 bg-white px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#854D0E]">
+                              <LockIcon className="h-2.5 w-2.5" />
+                              Internal Note
+                            </span>
+                          ) : isEng ? (
+                            <span className="border border-[#111827] bg-[#111827] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                              Support Engineer
+                            </span>
+                          ) : (
+                            <span className="border border-[#1D4ED8]/30 bg-[#EFF6FF] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#1D4ED8]">
+                              Customer
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono text-[11px] text-[#64748B]">
+                          {formatRelativeTime(msg.createdAt, locale)}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#111827]">
+                        {msg.body}
+                      </p>
+                      <AttachmentGallery attachments={msg.attachments} locale={locale} />
+                    </div>
+                  )
+                })}
+                <div ref={threadEndRef} />
+              </div>
+
+              {/* Docked Compact Reply / Internal Note Bar */}
+              <form
+                onSubmit={handleSendReply}
+                className={`shrink-0 border-t border-[#D8DFE6] px-5 py-3 ${
+                  isInternal ? 'bg-[#FEFCE8]' : 'bg-[#F8FAFC]'
+                }`}
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setIsInternal(false)}
+                      className={`border px-2.5 py-0.5 text-xs font-semibold ${
+                        !isInternal
+                          ? 'border-[#111827] bg-[#111827] text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#52606D]'
+                      }`}
+                    >
+                      Public Reply
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setIsInternal(true)}
+                      className={`inline-flex items-center gap-1 border px-2.5 py-0.5 text-xs font-semibold ${
+                        isInternal
+                          ? 'border-[#CA8A04] bg-[#CA8A04] text-white'
+                          : 'border-[#CBD5E1] bg-white text-[#52606D]'
+                      }`}
+                    >
+                      <LockIcon className="h-3 w-3" />
+                      Internal Note
+                    </button>
+                  </div>
+                  <span className="text-[11px] italic text-[#52606D]">
+                    Photos auto-delete after {RETENTION_LABELS[retentionDays]?.[locale]}
+                  </span>
+                </div>
+
+                {replyAttachments.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {replyAttachments.map((att) => (
+                      <span
+                        key={att.fileId}
+                        className="inline-flex items-center gap-1.5 border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs"
+                      >
+                        {att.name}
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReplyAttachments((prev) =>
+                              prev.filter((a) => a.fileId !== att.fileId)
+                            )
+                          }
+                          aria-label="Remove attachment"
+                          className="text-[#52606D] hover:text-[#991B1B]"
+                        >
+                          <CloseIcon className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="flex items-end gap-2">
+                  <textarea
+                    rows={2}
+                    placeholder={
+                      isInternal
+                        ? 'Write an internal note visible only to Support Engineers...'
+                        : 'Write a reply to the customer...'
+                    }
+                    value={replyText}
+                    onChange={(e) => setReplyText(e.target.value)}
+                    className="min-h-[56px] flex-1 resize-none border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
+                  />
+                  <div className="flex flex-col gap-1.5">
+                    <label className="inline-flex cursor-pointer items-center justify-center gap-1 border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F4F6F8]">
+                      <PaperclipIcon className="h-3.5 w-3.5" />
+                      <span>{uploadingReply ? 'Uploading' : 'Photo'}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        multiple
+                        disabled={uploadingReply || replyAttachments.length >= 5}
+                        onChange={handleReplyFileChange}
+                        className="hidden"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={
+                        sendingReply ||
+                        uploadingReply ||
+                        (!replyText.trim() && replyAttachments.length === 0)
+                      }
+                      className={`px-4 py-1.5 text-xs font-semibold text-white disabled:opacity-50 ${
+                        isInternal
+                          ? 'bg-[#A16207] hover:bg-[#854D0E]'
+                          : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                      }`}
+                    >
+                      {sendingReply ? 'Sending' : isInternal ? 'Save Note' : 'Send'}
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </>
+          )}
+        </section>
+      </div>
+
+      {/* Admin Account Provisioning Modal */}
+      {accountsModalOpen && user.isAdmin && (
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#111827]/60 p-4"
         >
-          <div className="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex max-h-[88dvh] w-full max-w-2xl flex-col border border-[#D8DFE6] bg-white p-6 shadow-xl">
+            <div className="flex shrink-0 items-center justify-between border-b border-[#D8DFE6] pb-3">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
-                  Manage Portal Accounts
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Create Customer &amp; Partner or Support Engineer login accounts.
+                <h2 className="text-xl font-bold text-[#111827]">Provision Portal Accounts</h2>
+                <p className="text-xs text-[#52606D]">
+                  All passwords require 12+ characters (mixed case, number, symbol) and are hashed with Argon2.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setAccountsModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close modal"
+                className="p-1 text-[#52606D] hover:text-[#111827]"
               >
-                ✕
+                <CloseIcon />
               </button>
             </div>
 
             {accError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700">
+              <div className="mt-3 shrink-0 border border-[#DC2626]/40 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
                 {accError}
               </div>
             )}
             {accSuccess && (
-              <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-medium text-emerald-700">
+              <div className="mt-3 shrink-0 border border-[#059669]/40 bg-[#ECFDF5] px-3 py-2 text-xs text-[#065F46]">
                 {accSuccess}
               </div>
             )}
 
             <form
               onSubmit={handleCreateAccount}
-              className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"
+              className="mt-4 grid shrink-0 grid-cols-1 gap-3 border border-[#D8DFE6] bg-[#F8FAFC] p-4 sm:grid-cols-2"
             >
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-[#52606D]">
                   Full Name *
                 </label>
                 <input
@@ -950,11 +985,11 @@ export default function EngineerPortal({
                   value={newAccName}
                   onChange={(e) => setNewAccName(e.target.value)}
                   placeholder="Aung Kyaw"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="w-full border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold text-[#52606D]">
                   Email *
                 </label>
                 <input
@@ -962,14 +997,14 @@ export default function EngineerPortal({
                   required
                   value={newAccEmail}
                   onChange={(e) => setNewAccEmail(e.target.value)}
-                  placeholder="client@company.com"
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                  placeholder="partner@company.com"
+                  className="w-full border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs"
                 />
               </div>
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">
-                    Strong Password (min 12 chars) *
+                  <label className="text-xs font-semibold text-[#52606D]">
+                    Strong Password *
                   </label>
                   <button
                     type="button"
@@ -977,9 +1012,9 @@ export default function EngineerPortal({
                       setNewAccPassword(generateStrongPassword(16))
                       setShowNewAccPassword(true)
                     }}
-                    className="text-[11px] font-semibold text-blue-600 hover:underline"
+                    className="text-[11px] font-semibold text-[#1D4ED8] underline underline-offset-2"
                   >
-                    Generate Strong
+                    Generate
                   </button>
                 </div>
                 <div className="relative">
@@ -992,33 +1027,30 @@ export default function EngineerPortal({
                     value={newAccPassword}
                     onChange={(e) => setNewAccPassword(e.target.value)}
                     placeholder="Min 12 chars (A-z, 0-9, !@#)"
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pr-14 text-xs font-mono"
+                    className="w-full border border-[#CBD5E1] bg-white px-3 py-1.5 pr-12 font-mono text-xs"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowNewAccPassword((prev) => !prev)}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-500 hover:text-slate-800"
+                    onClick={() => setShowNewAccPassword((p) => !p)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#52606D]"
                   >
                     {showNewAccPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
-                <p className="mt-1 text-[10px] text-slate-500">
-                  Hashed with Argon2 by Appwrite; never stored in plain text.
-                </p>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
-                  Organization / Company
+                <label className="mb-1 block text-xs font-semibold text-[#52606D]">
+                  Organization
                 </label>
                 <input
                   type="text"
                   value={newAccOrg}
                   onChange={(e) => setNewAccOrg(e.target.value)}
                   placeholder="Partner Co., Ltd."
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs"
+                  className="w-full border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs"
                 />
               </div>
-              <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     type="button"
@@ -1026,10 +1058,10 @@ export default function EngineerPortal({
                       setNewAccRole('customer')
                       setNewAccIsAdmin(false)
                     }}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                    className={`border px-3 py-1 text-xs font-semibold ${
                       newAccRole === 'customer'
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
-                        : 'border-slate-200 bg-white text-slate-600'
+                        ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
+                        : 'border-[#CBD5E1] bg-white text-[#52606D]'
                     }`}
                   >
                     Customers &amp; Partners
@@ -1037,69 +1069,68 @@ export default function EngineerPortal({
                   <button
                     type="button"
                     onClick={() => setNewAccRole('engineer')}
-                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
+                    className={`border px-3 py-1 text-xs font-semibold ${
                       newAccRole === 'engineer'
-                        ? 'border-slate-900 bg-slate-900 text-white'
-                        : 'border-slate-200 bg-white text-slate-600'
+                        ? 'border-[#111827] bg-[#111827] text-white'
+                        : 'border-[#CBD5E1] bg-white text-[#52606D]'
                     }`}
                   >
                     Support Engineer
                   </button>
                   {newAccRole === 'engineer' && (
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-amber-800">
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#CA8A04]/40 bg-[#FEFCE8] px-2.5 py-1 text-xs font-semibold text-[#854D0E]">
                       <input
                         type="checkbox"
                         checked={newAccIsAdmin}
                         onChange={(e) => setNewAccIsAdmin(e.target.checked)}
                       />
-                      Admin Access
+                      Admin
                     </label>
                   )}
                 </div>
                 <button
                   type="submit"
                   disabled={creatingAcc}
-                  className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+                  className="bg-[#1D4ED8] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
                 >
-                  {creatingAcc ? 'Creating...' : '+ Create Account'}
+                  {creatingAcc ? 'Creating...' : 'Create Account'}
                 </button>
               </div>
             </form>
 
-            {/* Existing accounts table */}
-            <div className="mt-5">
-              <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52606D]">
                 Provisioned Accounts ({accounts.length})
-              </h3>
+              </p>
               {loadingAccounts ? (
-                <p className="text-xs text-slate-500">Loading accounts...</p>
+                <p className="text-xs text-[#52606D]">Loading accounts...</p>
               ) : (
-                <div className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                <div className="divide-y divide-[#E2E8F0] border border-[#D8DFE6]">
                   {accounts.map((acc) => (
                     <div
                       key={acc.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs"
+                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-slate-900">
+                        <p className="font-bold text-[#111827]">
                           {acc.name}{' '}
                           {acc.org && (
-                            <span className="font-normal text-slate-500">· {acc.org}</span>
+                            <span className="font-normal text-[#52606D]">— {acc.org}</span>
                           )}
                         </p>
-                        <p className="text-slate-500">{acc.email}</p>
+                        <p className="font-mono text-[11px] text-[#52606D]">{acc.email}</p>
                       </div>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                        className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${
                           acc.isAdmin
-                            ? 'bg-amber-100 text-amber-900'
+                            ? 'border-[#CA8A04]/50 bg-[#FEFCE8] text-[#854D0E]'
                             : acc.role === 'engineer'
-                              ? 'bg-slate-900 text-cyan-300'
-                              : 'bg-blue-50 text-blue-700'
+                              ? 'border-[#111827] bg-[#111827] text-white'
+                              : 'border-[#1D4ED8]/40 bg-[#EFF6FF] text-[#1D4ED8]'
                         }`}
                       >
                         {acc.isAdmin
-                          ? 'Admin Engineer'
+                          ? 'Admin'
                           : acc.role === 'engineer'
                             ? 'Support Engineer'
                             : 'Customer & Partner'}

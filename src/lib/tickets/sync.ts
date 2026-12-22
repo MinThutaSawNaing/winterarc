@@ -1,6 +1,13 @@
 import { Query } from 'node-appwrite'
 import { createAdminClient } from '@/lib/appwrite'
-import { PHOTO_BUCKET_ID, TABLES, TICKET_DB_ID } from './constants'
+import {
+  DEFAULT_PHOTO_RETENTION_DAYS,
+  PHOTO_BUCKET_ID,
+  TABLES,
+  TICKET_DB_ID,
+  VALID_RETENTION_DAYS,
+  type PhotoRetentionDays,
+} from './constants'
 import type { AttachmentMeta, TicketMessageRecord, TicketRecord } from './types'
 
 export function parseAttachments(raw: unknown): AttachmentMeta[] {
@@ -146,11 +153,18 @@ export async function getSyncState() {
       tableId: TABLES.syncState,
       rowId: 'global',
     })
+    const rawDays = Number(row.photoRetentionDays)
+    const photoRetentionDays: PhotoRetentionDays = VALID_RETENTION_DAYS.includes(
+      rawDays as PhotoRetentionDays
+    )
+      ? (rawDays as PhotoRetentionDays)
+      : DEFAULT_PHOTO_RETENTION_DAYS
     return {
       version: Number(row.version || 1),
       lastEventAt: String(row.lastEventAt || ''),
       lastTicketId: String(row.lastTicketId || ''),
       lastEventType: String(row.lastEventType || ''),
+      photoRetentionDays,
     }
   } catch {
     return {
@@ -158,8 +172,33 @@ export async function getSyncState() {
       lastEventAt: new Date().toISOString(),
       lastTicketId: '',
       lastEventType: 'init',
+      photoRetentionDays: DEFAULT_PHOTO_RETENTION_DAYS,
     }
   }
+}
+
+export async function getPhotoRetentionDays(): Promise<PhotoRetentionDays> {
+  const state = await getSyncState()
+  return state.photoRetentionDays
+}
+
+export async function setPhotoRetentionDays(
+  days: PhotoRetentionDays
+): Promise<PhotoRetentionDays> {
+  const { tablesDB } = createAdminClient()
+  const state = await getSyncState()
+  await tablesDB.updateRow({
+    databaseId: TICKET_DB_ID,
+    tableId: TABLES.syncState,
+    rowId: 'global',
+    data: {
+      photoRetentionDays: days,
+      version: state.version + 1,
+      lastEventAt: new Date().toISOString(),
+      lastEventType: 'settings.retention',
+    },
+  })
+  return days
 }
 
 /**

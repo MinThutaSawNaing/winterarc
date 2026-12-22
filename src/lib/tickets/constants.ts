@@ -15,9 +15,19 @@ export const PHOTO_BUCKET_ID = 'ticket_photos'
 export const SESSION_COOKIE_NAME = 'wa_ticket_session'
 export const SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 7 // 7 days
 
-// Photo retention: 3 days in milliseconds
-export const PHOTO_TTL_MS = 3 * 24 * 60 * 60 * 1000
+// Dynamic photo retention options: 3 days, 7 days, 14 days, 1 month (30 days)
+export const VALID_RETENTION_DAYS = [3, 7, 14, 30] as const
+export type PhotoRetentionDays = (typeof VALID_RETENTION_DAYS)[number]
+export const DEFAULT_PHOTO_RETENTION_DAYS: PhotoRetentionDays = 3
+export const DAY_MS = 24 * 60 * 60 * 1000
 export const MAX_PHOTO_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
+
+export const RETENTION_LABELS: Record<PhotoRetentionDays, { en: string; my: string }> = {
+  3: { en: '3 days', my: '၃ ရက်' },
+  7: { en: '7 days', my: '၇ ရက်' },
+  14: { en: '14 days', my: '၁၄ ရက်' },
+  30: { en: '1 month', my: '၁ လ' },
+}
 export const ALLOWED_PHOTO_TYPES = new Set([
   'image/jpeg',
   'image/png',

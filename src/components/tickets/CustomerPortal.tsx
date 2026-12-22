@@ -5,9 +5,12 @@ import { useRouter } from 'next/navigation'
 import { localizedPath, type Locale } from '@/lib/i18n'
 import {
   CATEGORY_LABELS,
+  DEFAULT_PHOTO_RETENTION_DAYS,
   PRIORITY_LABELS,
+  RETENTION_LABELS,
   VALID_CATEGORIES,
   VALID_PRIORITIES,
+  type PhotoRetentionDays,
 } from '@/lib/tickets/constants'
 import { compressTicketImage } from '@/lib/tickets/compress-image'
 import type {
@@ -21,8 +24,11 @@ import type {
 import {
   AttachmentGallery,
   CategoryBadge,
+  CloseIcon,
   formatRelativeTime,
+  PaperclipIcon,
   PriorityBadge,
+  SERIF_FONT_STYLE,
   StatusBadge,
 } from './TicketBadges'
 
@@ -42,8 +48,10 @@ export default function CustomerPortal({
   const [messages, setMessages] = useState<TicketMessageRecord[]>([])
   const [loadingList, setLoadingList] = useState(true)
   const [loadingDetail, setLoadingDetail] = useState(false)
+  const [retentionDays, setRetentionDays] = useState<PhotoRetentionDays>(
+    DEFAULT_PHOTO_RETENTION_DAYS
+  )
 
-  // Live sync version (auto-refreshes via webhook/sync_state without manual reload)
   const syncVersionRef = useRef<number>(0)
   const [liveStatus, setLiveStatus] = useState<'live' | 'syncing'>('live')
 
@@ -58,7 +66,7 @@ export default function CustomerPortal({
   const [creating, setCreating] = useState(false)
   const [formError, setFormError] = useState('')
 
-  // Reply state
+  // Reply
   const [replyText, setReplyText] = useState('')
   const [replyAttachments, setReplyAttachments] = useState<AttachmentMeta[]>([])
   const [uploadingReply, setUploadingReply] = useState(false)
@@ -66,23 +74,31 @@ export default function CustomerPortal({
   const [replyError, setReplyError] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
-  const fetchTickets = useCallback(async (silent = false) => {
-    if (!silent) setLoadingList(true)
-    try {
-      const res = await fetch('/api/tickets', { cache: 'no-store' })
-      if (res.status === 401) {
-        router.push(localizedPath(locale, '/support'))
-        return
+  const retentionLabel = RETENTION_LABELS[retentionDays]?.[locale] || `${retentionDays} days`
+
+  const fetchTickets = useCallback(
+    async (silent = false) => {
+      if (!silent) setLoadingList(true)
+      try {
+        const res = await fetch('/api/tickets', { cache: 'no-store' })
+        if (res.status === 401) {
+          router.push(localizedPath(locale, '/support'))
+          return
+        }
+        const data = await res.json()
+        setTickets(data.tickets || [])
+        if (typeof data.syncVersion === 'number') {
+          syncVersionRef.current = data.syncVersion
+        }
+        if (data.photoRetentionDays) {
+          setRetentionDays(data.photoRetentionDays)
+        }
+      } finally {
+        if (!silent) setLoadingList(false)
       }
-      const data = await res.json()
-      setTickets(data.tickets || [])
-      if (typeof data.syncVersion === 'number') {
-        syncVersionRef.current = data.syncVersion
-      }
-    } finally {
-      if (!silent) setLoadingList(false)
-    }
-  }, [locale, router])
+    },
+    [locale, router]
+  )
 
   const fetchTicketDetail = useCallback(async (ticketId: string, silent = false) => {
     if (!silent) setLoadingDetail(true)
@@ -113,7 +129,7 @@ export default function CustomerPortal({
     }
   }, [selectedId, fetchTicketDetail])
 
-  // Real-time live sync loop (checks lightweight /api/tickets/events every 3s, pauses when tab hidden)
+  // Real-time live sync
   useEffect(() => {
     let active = true
     const checkSync = async () => {
@@ -124,6 +140,9 @@ export default function CustomerPortal({
         })
         if (!res.ok) return
         const data = await res.json()
+        if (data.photoRetentionDays) {
+          setRetentionDays(data.photoRetentionDays)
+        }
         if (data.changed) {
           setLiveStatus('syncing')
           syncVersionRef.current = data.version
@@ -134,7 +153,7 @@ export default function CustomerPortal({
           setLiveStatus('live')
         }
       } catch {
-        // Ignore transient network hiccups
+        // Ignore transient network errors
       }
     }
 
@@ -285,349 +304,353 @@ export default function CustomerPortal({
   const doneCount = tickets.filter((t) => ['done', 'closed'].includes(t.status)).length
 
   return (
-    <main id="main-content" className="min-h-screen bg-slate-50 pt-20 pb-12">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Top bar */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
-                Customers &amp; Partners
+    <main
+      id="main-content"
+      style={SERIF_FONT_STYLE}
+      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+    >
+      {/* Compact Top Utility Bar (Zero outer scroll) */}
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-[#D8DFE6] bg-[#F4F6F8] px-4 py-2.5 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+                Support &amp; Tickets
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
-                {liveStatus === 'syncing'
-                  ? my
-                    ? 'အပ်ဒိတ်လုပ်နေသည်...'
-                    : 'Syncing...'
-                  : my
-                    ? 'တိုက်ရိုက်ချိတ်ဆက်ထားသည်'
-                    : 'Live Sync'}
-              </span>
+              <span className="text-[#CBD5E1]">|</span>
+              <span className="text-xs text-[#52606D]">Customers &amp; Partners</span>
             </div>
-            <h1 className="mt-1.5 font-[var(--font-display)] text-2xl font-bold text-slate-900">
+            <h1 className="truncate text-lg font-bold leading-tight text-[#111827]">
               {user.name}
               {user.org ? (
-                <span className="ml-2 text-base font-normal text-slate-500">
-                  · {user.org}
+                <span className="ml-1.5 text-sm font-normal text-[#52606D]">
+                  — {user.org}
                 </span>
               ) : null}
             </h1>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => setNewModalOpen(true)}
-              className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
-            >
-              + {my ? 'Ticket အသစ်ဖွင့်ရန်' : 'New Ticket'}
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              {my ? 'ထွက်ရန်' : 'Sign Out'}
-            </button>
-          </div>
         </div>
 
-        {/* Summary stats */}
-        <div className="mb-6 grid grid-cols-3 gap-3 sm:gap-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-slate-500">
-              {my ? 'စုစုပေါင်း Tickets' : 'Total Tickets'}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{tickets.length}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="hidden items-center gap-3 border-r border-[#D8DFE6] pr-3 font-mono text-xs text-[#52606D] md:flex">
+            <span>Total {tickets.length}</span>
+            <span className="text-[#1D4ED8]">Active {activeCount}</span>
+            <span className="text-[#065F46]">Resolved {doneCount}</span>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-blue-600">
-              {my ? 'လုပ်ဆောင်နေဆဲ' : 'Active'}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-blue-700">{activeCount}</p>
-          </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-4">
-            <p className="text-xs font-medium text-emerald-600">
-              {my ? 'ပြီးစီး / ပိတ်ပြီး' : 'Done & Closed'}
-            </p>
-            <p className="mt-1 text-2xl font-bold text-emerald-700">{doneCount}</p>
-          </div>
-        </div>
 
-        {/* Split-pane Workspace */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Ticket List */}
-          <section className="lg:col-span-5">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="border-b border-slate-100 px-4 py-3">
-                <h2 className="text-sm font-bold text-slate-900">
-                  {my ? 'သင့် Tickets များ' : 'Your Support Tickets'}
+          <span className="inline-flex items-center gap-1.5 text-xs text-[#52606D]">
+            <span className="h-2 w-2 rounded-full bg-[#059669]" />
+            {liveStatus === 'syncing' ? (my ? 'အပ်ဒိတ်...' : 'Syncing') : my ? 'တိုက်ရိုက်' : 'Live'}
+          </span>
+
+          <button
+            type="button"
+            onClick={() => setNewModalOpen(true)}
+            className="bg-[#1D4ED8] px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E40AF]"
+          >
+            {my ? '+ Ticket အသစ်ဖွင့်ရန်' : '+ New Ticket'}
+          </button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F4F6F8]"
+          >
+            {my ? 'ထွက်ရန်' : 'Sign out'}
+          </button>
+        </div>
+      </div>
+
+      {/* Viewport-Locked Split Ledger */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {/* Left Column: Ticket List (internal scroll only) */}
+        <section
+          className={`flex min-h-0 flex-col border-r border-[#D8DFE6] bg-[#FFFFFF] lg:col-span-4 ${
+            selectedId ? 'hidden lg:flex' : 'flex'
+          }`}
+        >
+          <div className="flex shrink-0 items-center justify-between border-b border-[#D8DFE6] bg-[#F8FAFC] px-4 py-2">
+            <h2 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52606D]">
+              {my ? 'သင့် Tickets များ' : 'Your Tickets'} ({tickets.length})
+            </h2>
+            <span className="text-[11px] text-[#52606D]">
+              {my ? `ဓာတ်ပုံသိမ်းချိန်: ${retentionLabel}` : `Photo retention: ${retentionLabel}`}
+            </span>
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto">
+            {loadingList ? (
+              <div className="p-6 text-center text-sm text-[#52606D]">
+                {my ? 'ဖွင့်နေသည်...' : 'Loading tickets...'}
+              </div>
+            ) : tickets.length === 0 ? (
+              <div className="p-8 text-center">
+                <p className="text-sm text-[#52606D]">
+                  {my
+                    ? 'Ticket မရှိသေးပါ။ အသစ်တစ်ခု ဖွင့်လိုက်ပါ။'
+                    : 'No tickets yet. Open a ticket to reach our engineers.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setNewModalOpen(true)}
+                  className="mt-4 bg-[#1D4ED8] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF]"
+                >
+                  {my ? 'Ticket အသစ်ဖွင့်ရန်' : 'Open First Ticket'}
+                </button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-[#E2E8F0]">
+                {tickets.map((t) => {
+                  const isSelected = t.id === selectedId
+                  return (
+                    <li key={t.id}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedId(t.id)}
+                        className={`w-full px-4 py-3 text-left transition ${
+                          isSelected
+                            ? 'border-l-[3px] border-l-[#1D4ED8] bg-[#EFF6FF]/60'
+                            : 'border-l-[3px] border-l-transparent hover:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-mono text-xs font-semibold text-[#52606D]">
+                            {t.ticketCode}
+                          </span>
+                          <span className="font-mono text-[11px] text-[#64748B]">
+                            {formatRelativeTime(t.lastMessageAt, locale)}
+                          </span>
+                        </div>
+                        <p className="mt-1 line-clamp-1 text-sm font-bold text-[#111827]">
+                          {t.subject}
+                        </p>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                          <StatusBadge status={t.status} locale={locale} />
+                          <PriorityBadge priority={t.priority} locale={locale} />
+                          {t.lastMessageBy === 'engineer' && t.status !== 'closed' && (
+                            <span className="text-[11px] font-semibold text-[#1D4ED8]">
+                              {my ? '· Engineer ပြန်ကြားပြီး' : '· Replied'}
+                            </span>
+                          )}
+                        </div>
+                      </button>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        </section>
+
+        {/* Right Column: Ticket Conversation (internal scroll + docked reply bar) */}
+        <section
+          className={`flex min-h-0 flex-col bg-[#FFFFFF] lg:col-span-8 ${
+            selectedId ? 'flex' : 'hidden lg:flex'
+          }`}
+        >
+          {!selectedId ? (
+            <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
+              <p className="text-base font-bold text-[#111827]">
+                {my ? 'Ticket တစ်ခု ရွေးချယ်ပါ' : 'Select a ticket to read correspondence'}
+              </p>
+              <p className="mt-1 text-xs text-[#52606D]">
+                {my
+                  ? 'Engineer များ၏ ပြန်ကြားချက်များသည် အလိုအလျောက် တိုက်ရိုက်ပေါ်လာပါမည်။'
+                  : 'Updates from Support Engineers appear automatically without refreshing.'}
+              </p>
+            </div>
+          ) : loadingDetail || !selectedTicket ? (
+            <div className="flex flex-1 items-center justify-center text-sm text-[#52606D]">
+              {my ? 'ဖွင့်နေသည်...' : 'Loading conversation...'}
+            </div>
+          ) : (
+            <>
+              {/* Compact Ticket Header */}
+              <div className="shrink-0 border-b border-[#D8DFE6] bg-[#F8FAFC] px-5 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(null)}
+                      className="border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs text-[#111827] lg:hidden"
+                    >
+                      Back
+                    </button>
+                    <span className="font-mono text-xs font-bold text-[#1D4ED8]">
+                      {selectedTicket.ticketCode}
+                    </span>
+                    <span className="text-xs text-[#52606D]">
+                      {selectedTicket.assigneeName
+                        ? `· ${my ? 'တာဝန်ခံ' : 'Owner'}: ${selectedTicket.assigneeName}`
+                        : `· ${my ? 'တာဝန်ချထားရန် စောင့်နေသည်' : 'Awaiting assignment'}`}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <CategoryBadge category={selectedTicket.category} locale={locale} />
+                    <PriorityBadge priority={selectedTicket.priority} locale={locale} />
+                    <StatusBadge status={selectedTicket.status} locale={locale} />
+                  </div>
+                </div>
+                <h2 className="mt-1 text-lg font-bold text-[#111827]">
+                  {selectedTicket.subject}
                 </h2>
               </div>
 
-              {loadingList ? (
-                <div className="p-8 text-center text-sm text-slate-500">
-                  {my ? 'ဖွင့်နေသည်...' : 'Loading tickets...'}
-                </div>
-              ) : tickets.length === 0 ? (
-                <div className="p-8 text-center">
-                  <p className="text-sm text-slate-600">
-                    {my
-                      ? 'Ticket မရှိသေးပါ။ အသစ်တစ်ခု ဖွင့်လိုက်ပါ။'
-                      : 'No tickets yet. Create your first support ticket.'}
+              {/* Scrollable Thread */}
+              <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#FFFFFF] px-5 py-4">
+                <div className="border border-[#D8DFE6] border-l-[3px] border-l-[#1D4ED8] bg-[#F8FAFC] p-3.5">
+                  <div className="flex items-center justify-between text-xs text-[#52606D]">
+                    <span className="font-bold text-[#111827]">
+                      {selectedTicket.customerName}
+                    </span>
+                    <span className="font-mono text-[11px]">
+                      {formatRelativeTime(selectedTicket.createdAt, locale)}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#111827]">
+                    {selectedTicket.description}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setNewModalOpen(true)}
-                    className="mt-4 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700"
-                  >
-                    + {my ? 'Ticket အသစ်ဖွင့်ရန်' : 'Create Ticket'}
-                  </button>
+                  <AttachmentGallery attachments={selectedTicket.attachments} locale={locale} />
                 </div>
-              ) : (
-                <ul className="divide-y divide-slate-100 max-h-[68vh] overflow-y-auto">
-                  {tickets.map((t) => {
-                    const isSelected = t.id === selectedId
+
+                {messages.map((msg) => {
+                  if (msg.authorRole === 'system') {
                     return (
-                      <li key={t.id}>
-                        <button
-                          type="button"
-                          onClick={() => setSelectedId(t.id)}
-                          className={`w-full px-4 py-3.5 text-left transition ${
-                            isSelected ? 'bg-blue-50/70' : 'hover:bg-slate-50'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-xs font-bold text-slate-500">
-                              {t.ticketCode}
-                            </span>
-                            <span className="text-[11px] text-slate-400">
-                              {formatRelativeTime(t.lastMessageAt, locale)}
-                            </span>
-                          </div>
-                          <p className="mt-1 line-clamp-1 text-sm font-semibold text-slate-900">
-                            {t.subject}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                            <StatusBadge status={t.status} locale={locale} />
-                            <PriorityBadge priority={t.priority} locale={locale} />
-                            {t.lastMessageBy === 'engineer' && t.status !== 'closed' && (
-                              <span className="rounded-full bg-cyan-50 px-2 py-0.5 text-[10px] font-semibold text-cyan-700">
-                                {my ? 'Engineer ပြန်ကြားပြီး' : 'Engineer replied'}
-                              </span>
-                            )}
-                          </div>
-                        </button>
-                      </li>
+                      <div key={msg.id} className="flex items-center gap-3 py-1">
+                        <span className="h-px flex-1 bg-[#E2E8F0]" />
+                        <span className="text-[11px] italic text-[#52606D]">
+                          {msg.body} · {formatRelativeTime(msg.createdAt, locale)}
+                        </span>
+                        <span className="h-px flex-1 bg-[#E2E8F0]" />
+                      </div>
                     )
-                  })}
-                </ul>
-              )}
-            </div>
-          </section>
+                  }
+                  const isEng = msg.authorRole === 'engineer'
+                  return (
+                    <div
+                      key={msg.id}
+                      className={`border p-3.5 ${
+                        isEng
+                          ? 'border-[#CBD5E1] border-l-[3px] border-l-[#111827] bg-[#F4F6F8]'
+                          : 'border-[#E2E8F0] bg-white'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#111827]">{msg.authorName}</span>
+                          {isEng && (
+                            <span className="border border-[#111827] bg-[#111827] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-white">
+                              Support Engineer
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono text-[11px] text-[#64748B]">
+                          {formatRelativeTime(msg.createdAt, locale)}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 whitespace-pre-wrap text-sm leading-relaxed text-[#111827]">
+                        {msg.body}
+                      </p>
+                      <AttachmentGallery attachments={msg.attachments} locale={locale} />
+                    </div>
+                  )
+                })}
+                <div ref={threadEndRef} />
+              </div>
 
-          {/* Ticket Detail & Conversation */}
-          <section className="lg:col-span-7">
-            <div className="flex min-h-[68vh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              {!selectedId ? (
-                <div className="flex flex-1 flex-col items-center justify-center p-10 text-center text-slate-500">
-                  <span className="text-3xl">🎫</span>
-                  <p className="mt-3 text-sm font-medium text-slate-700">
-                    {my
-                      ? 'အသေးစိတ်ကြည့်ရန် Ticket တစ်ခုကို ရွေးချယ်ပါ'
-                      : 'Select a ticket to view conversation & live updates'}
-                  </p>
-                </div>
-              ) : loadingDetail || !selectedTicket ? (
-                <div className="flex flex-1 items-center justify-center p-10 text-sm text-slate-500">
-                  {my ? 'ဖွင့်နေသည်...' : 'Loading conversation...'}
+              {/* Docked Compact Reply Bar */}
+              {selectedTicket.status === 'closed' ? (
+                <div className="shrink-0 border-t border-[#D8DFE6] bg-[#F4F6F8] px-5 py-3 text-center text-xs text-[#52606D]">
+                  {my
+                    ? 'ဤ Ticket ကို ပိတ်ပြီးဖြစ်ပါသည်။ ထပ်မံအကူအညီလိုအပ်ပါက Ticket အသစ်ဖွင့်ပါ။'
+                    : 'This ticket is closed. Open a new ticket for further assistance.'}
                 </div>
               ) : (
-                <>
-                  {/* Ticket header */}
-                  <div className="border-b border-slate-100 p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-bold text-blue-700">
-                        {selectedTicket.ticketCode}
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <CategoryBadge category={selectedTicket.category} locale={locale} />
-                        <PriorityBadge priority={selectedTicket.priority} locale={locale} />
-                        <StatusBadge status={selectedTicket.status} locale={locale} />
-                      </div>
-                    </div>
-                    <h2 className="mt-2 text-lg font-bold text-slate-900">
-                      {selectedTicket.subject}
-                    </h2>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {selectedTicket.assigneeName
-                        ? `${my ? 'တာဝန်ခံ Engineer' : 'Assigned to'}: ${selectedTicket.assigneeName}`
-                        : my
-                          ? 'Engineer တာဝန်ချထားရန် စောင့်ဆိုင်းနေသည်'
-                          : 'Waiting for engineer assignment'}
-                    </p>
-                  </div>
-
-                  {/* Conversation thread */}
-                  <div className="flex-1 space-y-4 overflow-y-auto bg-slate-50/50 p-5 max-h-[50vh]">
-                    {/* Original ticket description */}
-                    <div className="rounded-2xl border border-blue-100 bg-white p-4 shadow-xs">
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span className="font-semibold text-slate-900">
-                          {selectedTicket.customerName}
-                        </span>
-                        <span>{formatRelativeTime(selectedTicket.createdAt, locale)}</span>
-                      </div>
-                      <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                        {selectedTicket.description}
-                      </p>
-                      <AttachmentGallery
-                        attachments={selectedTicket.attachments}
-                        locale={locale}
-                      />
-                    </div>
-
-                    {messages.map((msg) => {
-                      if (msg.authorRole === 'system') {
-                        return (
-                          <div key={msg.id} className="flex justify-center">
-                            <span className="rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-medium text-slate-500">
-                              {msg.body} · {formatRelativeTime(msg.createdAt, locale)}
-                            </span>
-                          </div>
-                        )
-                      }
-                      const isEng = msg.authorRole === 'engineer'
-                      return (
-                        <div
-                          key={msg.id}
-                          className={`rounded-2xl border p-4 shadow-xs ${
-                            isEng
-                              ? 'border-cyan-200 bg-cyan-50/40'
-                              : 'border-slate-200 bg-white'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between text-xs">
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold text-slate-900">
-                                {msg.authorName}
-                              </span>
-                              {isEng && (
-                                <span className="rounded-full bg-slate-900 px-2 py-0.5 text-[10px] font-semibold text-white">
-                                  Support Engineer
-                                </span>
-                              )}
-                            </div>
-                            <span className="text-slate-400">
-                              {formatRelativeTime(msg.createdAt, locale)}
-                            </span>
-                          </div>
-                          <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">
-                            {msg.body}
-                          </p>
-                          <AttachmentGallery attachments={msg.attachments} locale={locale} />
-                        </div>
-                      )
-                    })}
-                    <div ref={threadEndRef} />
-                  </div>
-
-                  {/* Reply box */}
-                  {selectedTicket.status === 'closed' ? (
-                    <div className="border-t border-slate-100 bg-slate-50 p-4 text-center text-xs font-medium text-slate-500">
-                      {my
-                        ? 'ဤ Ticket ကို ပိတ်ပြီးဖြစ်ပါသည်။ ထပ်မံအကူအညီလိုအပ်ပါက Ticket အသစ်ဖွင့်ပါ။'
-                        : 'This ticket is closed. Open a new ticket if you need further assistance.'}
-                    </div>
-                  ) : (
-                    <form
-                      onSubmit={handleSendReply}
-                      className="border-t border-slate-100 bg-white p-4"
-                    >
-                      {replyError && (
-                        <p className="mb-2 text-xs font-medium text-rose-600">{replyError}</p>
-                      )}
-                      {replyAttachments.length > 0 && (
-                        <div className="mb-2 flex flex-wrap gap-2">
-                          {replyAttachments.map((att) => (
-                            <span
-                              key={att.fileId}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-800"
-                            >
-                              📷 {att.name}
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setReplyAttachments((prev) =>
-                                    prev.filter((a) => a.fileId !== att.fileId)
-                                  )
-                                }
-                                className="ml-1 text-blue-600 hover:text-rose-600"
-                              >
-                                ✕
-                              </button>
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <textarea
-                        rows={3}
-                        placeholder={
-                          my
-                            ? 'ပြန်ကြားချက် ရေးပါ...'
-                            : 'Write a reply to our support engineers...'
-                        }
-                        value={replyText}
-                        onChange={(e) => setReplyText(e.target.value)}
-                        className="w-full resize-none rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
-                      />
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                          <span>📷</span>
-                          <span>
-                            {uploadingReply
-                              ? my
-                                ? 'တင်နေသည်...'
-                                : 'Uploading...'
-                              : my
-                                ? 'ဓာတ်ပုံတွဲရန် (၃ ရက်သာသိမ်း)'
-                                : 'Attach Photo (3-day auto-delete)'}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/jpeg,image/png,image/webp,image/gif"
-                            multiple
-                            disabled={uploadingReply || replyAttachments.length >= 5}
-                            onChange={handleReplyFileChange}
-                            className="hidden"
-                          />
-                        </label>
-                        <button
-                          type="submit"
-                          disabled={
-                            sendingReply ||
-                            uploadingReply ||
-                            (!replyText.trim() && replyAttachments.length === 0)
-                          }
-                          className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
-                        >
-                          {sendingReply
-                            ? my
-                              ? 'ပို့နေသည်...'
-                              : 'Sending...'
-                            : my
-                              ? 'ပို့ရန်'
-                              : 'Send Reply'}
-                        </button>
-                      </div>
-                    </form>
+                <form
+                  onSubmit={handleSendReply}
+                  className="shrink-0 border-t border-[#D8DFE6] bg-[#F8FAFC] px-5 py-3"
+                >
+                  {replyError && (
+                    <p className="mb-1.5 text-xs font-semibold text-[#991B1B]">{replyError}</p>
                   )}
-                </>
+                  {replyAttachments.length > 0 && (
+                    <div className="mb-2 flex flex-wrap gap-1.5">
+                      {replyAttachments.map((att) => (
+                        <span
+                          key={att.fileId}
+                          className="inline-flex items-center gap-1.5 border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs text-[#111827]"
+                        >
+                          {att.name}
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setReplyAttachments((prev) =>
+                                prev.filter((a) => a.fileId !== att.fileId)
+                              )
+                            }
+                            aria-label="Remove attachment"
+                            className="text-[#52606D] hover:text-[#991B1B]"
+                          >
+                            <CloseIcon className="h-3 w-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-end gap-2">
+                    <textarea
+                      rows={2}
+                      placeholder={
+                        my ? 'ပြန်ကြားချက် ရေးပါ...' : 'Write a reply to Support Engineers...'
+                      }
+                      value={replyText}
+                      onChange={(e) => setReplyText(e.target.value)}
+                      className="min-h-[56px] flex-1 resize-none border border-[#CBD5E1] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none"
+                    />
+                    <div className="flex flex-col gap-1.5">
+                      <label className="inline-flex cursor-pointer items-center justify-center gap-1 border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-semibold text-[#111827] hover:bg-[#F4F6F8]">
+                        <PaperclipIcon className="h-3.5 w-3.5" />
+                        <span>
+                          {uploadingReply
+                            ? my
+                              ? 'တင်နေသည်'
+                              : 'Uploading'
+                            : my
+                              ? 'ဓာတ်ပုံ'
+                              : 'Photo'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp,image/gif"
+                          multiple
+                          disabled={uploadingReply || replyAttachments.length >= 5}
+                          onChange={handleReplyFileChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <button
+                        type="submit"
+                        disabled={
+                          sendingReply ||
+                          uploadingReply ||
+                          (!replyText.trim() && replyAttachments.length === 0)
+                        }
+                        className="bg-[#1D4ED8] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
+                      >
+                        {sendingReply
+                          ? my
+                            ? 'ပို့နေသည်'
+                            : 'Sending'
+                          : my
+                            ? 'ပို့ရန်'
+                            : 'Send'}
+                      </button>
+                    </div>
+                  </div>
+                </form>
               )}
-            </div>
-          </section>
-        </div>
+            </>
+          )}
+        </section>
       </div>
 
       {/* New Ticket Modal */}
@@ -635,31 +658,32 @@ export default function CustomerPortal({
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-[90] flex items-center justify-center bg-[#111827]/60 p-4"
         >
-          <div className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h2 className="text-lg font-bold text-slate-900">
-                {my ? 'Support Ticket အသစ်ဖွင့်ရန်' : 'Create Support Ticket'}
+          <div className="w-full max-w-lg border border-[#D8DFE6] bg-white p-6 shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#D8DFE6] pb-3">
+              <h2 className="text-xl font-bold text-[#111827]">
+                {my ? 'Ticket အသစ်ဖွင့်ရန်' : 'New Support Ticket'}
               </h2>
               <button
                 type="button"
                 onClick={() => setNewModalOpen(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close modal"
+                className="p-1 text-[#52606D] hover:text-[#111827]"
               >
-                ✕
+                <CloseIcon />
               </button>
             </div>
 
             {formError && (
-              <div className="mt-3 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <div className="mt-3 border border-[#DC2626]/40 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
                 {formError}
               </div>
             )}
 
-            <form onSubmit={handleCreateTicket} className="mt-4 space-y-4">
+            <form onSubmit={handleCreateTicket} className="mt-4 space-y-3.5">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[#52606D]">
                   {my ? 'ခေါင်းစဉ်' : 'Subject'} *
                 </label>
                 <input
@@ -667,24 +691,22 @@ export default function CustomerPortal({
                   required
                   minLength={3}
                   maxLength={200}
-                  placeholder={
-                    my ? 'ဥပမာ - Login ဝင်မရဖြစ်နေပါသည်' : 'Brief summary of your issue'
-                  }
+                  placeholder={my ? 'အကြောင်းအရာအကျဉ်း' : 'Concise summary of the issue'}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full border border-[#CBD5E1] px-3 py-2 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[#52606D]">
                     {my ? 'အမျိုးအစား' : 'Category'}
                   </label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as TicketCategory)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:outline-none"
+                    className="w-full border border-[#CBD5E1] bg-white px-2.5 py-2 text-sm text-[#111827]"
                   >
                     {VALID_CATEGORIES.map((cat) => (
                       <option key={cat} value={cat}>
@@ -695,23 +717,23 @@ export default function CustomerPortal({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-700">
+                  <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[#52606D]">
                     {my ? 'ဦးစားပေးအဆင့်' : 'Priority'}
                   </label>
-                  <div className="grid grid-cols-3 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1">
                     {VALID_PRIORITIES.map((p) => (
                       <button
                         key={p}
                         type="button"
                         onClick={() => setPriority(p)}
-                        className={`rounded-xl border px-2 py-2 text-xs font-semibold transition ${
+                        className={`border py-2 text-xs font-semibold uppercase tracking-wide ${
                           priority === p
                             ? p === 'high'
-                              ? 'border-rose-500 bg-rose-50 text-rose-700'
+                              ? 'border-[#DC2626] bg-[#FEF2F2] text-[#991B1B]'
                               : p === 'mid'
-                                ? 'border-amber-500 bg-amber-50 text-amber-800'
-                                : 'border-slate-500 bg-slate-100 text-slate-800'
-                            : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                                ? 'border-[#D97706] bg-[#FFFBEB] text-[#92400E]'
+                                : 'border-[#111827] bg-[#F4F6F8] text-[#111827]'
+                            : 'border-[#CBD5E1] bg-white text-[#52606D] hover:bg-[#F8FAFC]'
                         }`}
                       >
                         {PRIORITY_LABELS[p][locale]}
@@ -722,36 +744,38 @@ export default function CustomerPortal({
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-700">
+                <label className="mb-1 block text-xs font-semibold uppercase tracking-[0.06em] text-[#52606D]">
                   {my ? 'အသေးစိတ်အကြောင်းအရာ' : 'Description'} *
                 </label>
                 <textarea
-                  rows={4}
+                  rows={3}
                   required
                   minLength={5}
                   maxLength={5000}
                   placeholder={
                     my
-                      ? 'ဖြစ်ပွားပုံအသေးစိတ်ကို ရေးသားပေးပါ...'
-                      : 'Describe the issue, steps to reproduce, or what you need help with...'
+                      ? 'ဖြစ်ပွားပုံအသေးစိတ်ကို ရေးသားပါ...'
+                      : 'Describe the issue and relevant context...'
                   }
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full border border-[#CBD5E1] px-3 py-2 text-sm text-[#111827] focus:border-[#1D4ED8] focus:outline-none"
                 />
               </div>
 
               <div>
-                <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold text-slate-700">
-                    {my ? 'ဓာတ်ပုံများ (Optional)' : 'Screenshots / Photos (Optional)'}
-                  </label>
-                  <span className="text-[11px] text-amber-700">
-                    ⏳ {my ? 'ဓာတ်ပုံများသည် ၃ ရက်အကြာတွင် အလိုအလျောက်ဖျက်မည်' : 'Auto-deleted after 3 days'}
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold uppercase tracking-[0.06em] text-[#52606D]">
+                    {my ? 'ဓာတ်ပုံများ' : 'Photos (Optional)'}
+                  </span>
+                  <span className="italic text-[#52606D]">
+                    {my
+                      ? `${retentionLabel} အကြာတွင် အလိုအလျောက်ဖျက်မည်`
+                      : `Auto-deleted after ${retentionLabel}`}
                   </span>
                 </div>
-                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600 hover:border-blue-400 hover:bg-blue-50/40">
-                  <span>📷</span>
+                <label className="mt-1.5 flex cursor-pointer items-center justify-center gap-2 border border-dashed border-[#94A3B8] bg-[#F8FAFC] px-3 py-2.5 text-xs font-semibold text-[#111827] hover:border-[#1D4ED8]">
+                  <PaperclipIcon className="h-3.5 w-3.5" />
                   <span>
                     {uploadingNew
                       ? my
@@ -759,7 +783,7 @@ export default function CustomerPortal({
                         : 'Compressing & uploading...'
                       : my
                         ? 'ဓာတ်ပုံရွေးချယ်ရန် (အများဆုံး ၅ ပုံ)'
-                        : 'Click to upload photos (max 5, auto-compressed)'}
+                        : 'Select photos (up to 5, auto-compressed)'}
                   </span>
                   <input
                     type="file"
@@ -771,13 +795,13 @@ export default function CustomerPortal({
                   />
                 </label>
                 {newAttachments.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {newAttachments.map((att) => (
                       <span
                         key={att.fileId}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700"
+                        className="inline-flex items-center gap-1.5 border border-[#CBD5E1] bg-white px-2 py-0.5 text-xs"
                       >
-                        ✓ {att.name}
+                        {att.name}
                         <button
                           type="button"
                           onClick={() =>
@@ -785,9 +809,10 @@ export default function CustomerPortal({
                               prev.filter((a) => a.fileId !== att.fileId)
                             )
                           }
-                          className="text-slate-400 hover:text-rose-600"
+                          aria-label="Remove photo"
+                          className="text-[#52606D] hover:text-[#991B1B]"
                         >
-                          ✕
+                          <CloseIcon className="h-3 w-3" />
                         </button>
                       </span>
                     ))}
@@ -795,26 +820,26 @@ export default function CustomerPortal({
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end gap-2 border-t border-[#D8DFE6] pt-3">
                 <button
                   type="button"
                   onClick={() => setNewModalOpen(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                  className="border border-[#CBD5E1] px-4 py-2 text-xs font-semibold text-[#111827] hover:bg-[#F4F6F8]"
                 >
                   {my ? 'ပယ်ဖျက်ရန်' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   disabled={creating || uploadingNew}
-                  className="rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                  className="bg-[#1D4ED8] px-5 py-2 text-xs font-semibold text-white hover:bg-[#1E40AF] disabled:opacity-50"
                 >
                   {creating
                     ? my
                       ? 'ဖွင့်နေသည်...'
-                      : 'Submitting...'
+                      : 'Creating...'
                     : my
-                      ? 'Ticket တင်ရန်'
-                      : 'Submit Ticket'}
+                      ? 'Ticket ဖွင့်ရန်'
+                      : 'Create Ticket'}
                 </button>
               </div>
             </form>

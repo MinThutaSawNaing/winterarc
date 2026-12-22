@@ -94,6 +94,7 @@ export async function GET(request: NextRequest) {
     tickets: filtered,
     stats,
     syncVersion: sync.version,
+    photoRetentionDays: sync.photoRetentionDays,
   })
 }
 

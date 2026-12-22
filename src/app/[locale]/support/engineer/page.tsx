@@ -8,7 +8,7 @@ import { getSessionUser } from '@/lib/tickets/auth'
 export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
-  title: 'Support Engineers Console | Winter Arc Myanmar',
+  title: 'Support & Tickets — Support Engineers | Winter Arc Myanmar',
   robots: { index: false, follow: false },
 }
 

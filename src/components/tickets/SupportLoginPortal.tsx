@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { localizedPath, type Locale } from '@/lib/i18n'
+import { LockIcon, SERIF_FONT_STYLE } from './TicketBadges'
 
 type PortalType = 'customer' | 'engineer'
 
@@ -76,282 +77,255 @@ export default function SupportLoginPortal({ locale }: { locale: Locale }) {
       setError(
         my
           ? 'ဆာဗာနှင့် ချိတ်ဆက်မရပါ။ ခဏနေမှ ထပ်စမ်းကြည့်ပါ။'
-          : 'Unable to reach the server. Please try again.'
+          : 'Unable to reach the server. Try again shortly.'
       )
       setSubmitting(false)
     }
   }
 
   return (
-    <main id="main-content" className="min-h-screen bg-slate-50/70 pt-24 pb-16">
-      <div className="mx-auto max-w-xl px-4 sm:px-6">
-        {/* Top intro */}
-        <div className="mb-8 text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1 text-xs font-semibold text-blue-700">
-            <span className="h-2 w-2 rounded-full bg-blue-600" />
-            {my ? 'Winter Arc Support Desk' : 'Winter Arc Support Desk'}
-          </span>
-          <h1 className="mt-4 font-[var(--font-display)] text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {my ? 'အကူအညီနှင့် Ticket စနစ်' : 'Support & Ticketing Portal'}
-          </h1>
-          <p className="mt-2 text-sm text-slate-600">
-            {my
-              ? 'သင့်အကောင့်အမျိုးအစားကို ရွေးချယ်ပြီး ဝင်ရောက်ပါ။ အကောင့်အားလုံးကို Winter Arc Myanmar မှ စီစဉ်ဖန်တီးပေးထားပါသည်။'
-              : 'Select your portal to sign in. All accounts are provisioned by Winter Arc Myanmar.'}
-          </p>
-        </div>
-
-        {/* Two Portal Buttons */}
-        <div
-          role="tablist"
-          aria-label="Portal selection"
-          className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={portal === 'customer'}
-            onClick={() => {
-              setPortal('customer')
-              setError('')
-            }}
-            className={`group flex flex-col items-start rounded-2xl border p-4 text-left transition ${
-              portal === 'customer'
-                ? 'border-blue-600 bg-white shadow-md ring-2 ring-blue-600/15'
-                : 'border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white'
-            }`}
-          >
-            <div className="flex w-full items-center justify-between">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg ${
-                  portal === 'customer'
-                    ? 'bg-blue-600 text-white'
-                    : 'bg-slate-100 text-slate-600 group-hover:bg-blue-50 group-hover:text-blue-600'
-                }`}
-              >
-                🤝
-              </span>
-              {portal === 'customer' && (
-                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-                  {my ? 'ရွေးထားသည်' : 'Selected'}
-                </span>
-              )}
-            </div>
-            <span className="mt-3 text-base font-bold text-slate-900">
-              {my ? 'Customers & Partners' : 'Customers & Partners'}
-            </span>
-            <span className="mt-0.5 text-xs text-slate-500">
+    <main
+      id="main-content"
+      style={SERIF_FONT_STYLE}
+      className="flex h-[100dvh] flex-col overflow-hidden bg-[#FFFFFF] pt-16 text-[#111827]"
+    >
+      <div className="mx-auto grid h-full w-full max-w-6xl grid-cols-1 border-x border-[#D8DFE6] lg:grid-cols-12">
+        {/* Left Editorial Rail: Masthead & Dual Portal Selector */}
+        <section className="flex flex-col justify-between border-b border-[#D8DFE6] bg-[#F4F6F8] px-6 py-6 sm:px-10 lg:col-span-6 lg:border-b-0 lg:border-r lg:py-10">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#52606D]">
+              Winter Arc Myanmar
+            </p>
+            <h1 className="mt-2 text-3xl font-normal tracking-tight text-[#111827] sm:text-4xl">
+              {my ? 'Support & Tickets' : 'Support & Tickets'}
+            </h1>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-[#52606D]">
               {my
-                ? 'Ticket အသစ်တင်ရန်နှင့် အခြေအနေစစ်ဆေးရန်'
-                : 'Submit tickets, upload screenshots & track replies'}
-            </span>
-          </button>
+                ? 'Customer၊ Partner များနှင့် Support Engineers များအတွက် တိုက်ရိုက်ချိတ်ဆက် ဖြေရှင်းနိုင်သော Ticket စနစ်။'
+                : 'Direct correspondence and issue tracking between your team and Winter Arc Myanmar engineering.'}
+            </p>
 
-          <button
-            type="button"
-            role="tab"
-            aria-selected={portal === 'engineer'}
-            onClick={() => {
-              setPortal('engineer')
-              setError('')
-            }}
-            className={`group flex flex-col items-start rounded-2xl border p-4 text-left transition ${
-              portal === 'engineer'
-                ? 'border-slate-900 bg-slate-900 text-white shadow-md ring-2 ring-slate-900/20'
-                : 'border-slate-200 bg-white/70 hover:border-slate-300 hover:bg-white'
-            }`}
-          >
-            <div className="flex w-full items-center justify-between">
-              <span
-                className={`flex h-10 w-10 items-center justify-center rounded-xl text-lg ${
-                  portal === 'engineer'
-                    ? 'bg-cyan-500 text-slate-950'
-                    : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
-                }`}
-              >
-                🛠️
-              </span>
-              {portal === 'engineer' && (
-                <span className="rounded-full bg-cyan-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-cyan-300">
-                  {my ? 'ရွေးထားသည်' : 'Selected'}
-                </span>
-              )}
-            </div>
-            <span
-              className={`mt-3 text-base font-bold ${
-                portal === 'engineer' ? 'text-white' : 'text-slate-900'
-              }`}
-            >
-              {my ? 'Support Engineers' : 'Support Engineers'}
-            </span>
-            <span
-              className={`mt-0.5 text-xs ${
-                portal === 'engineer' ? 'text-slate-300' : 'text-slate-500'
-              }`}
-            >
-              {my
-                ? 'Ticket များကို စီမံခန့်ခွဲရန်နှင့် ဖြေရှင်းရန်'
-                : 'Triage, assign, resolve tickets & manage accounts'}
-            </span>
-          </button>
-        </div>
-
-        {/* Login Card */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div className="mb-5 flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">
-                {portal === 'engineer'
-                  ? my
-                    ? 'Support Engineers ဝင်ရောက်ရန်'
-                    : 'Support Engineers Sign In'
-                  : my
-                    ? 'Customers & Partners ဝင်ရောက်ရန်'
-                    : 'Customers & Partners Sign In'}
-              </h2>
-              <p className="text-xs text-slate-500">
-                {my
-                  ? 'Winter Arc Myanmar မှ ပေးအပ်ထားသော အီးမေးလ်နှင့် စကားဝှက်ကို ထည့်ပါ။'
-                  : 'Use the credentials provided by Winter Arc Myanmar.'}
+            {/* Two Portal Buttons */}
+            <div className="mt-6 lg:mt-8">
+              <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#52606D]">
+                {my ? 'ဝင်ရောက်မည့် အမျိုးအစား ရွေးချယ်ပါ' : 'Select Access Desk'}
               </p>
-            </div>
-            <span
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700"
-              title="Rate-limited & HttpOnly cookie protected"
-            >
-              🔒 {my ? 'လုံခြုံစိတ်ချ' : 'Protected'}
-            </span>
-          </div>
-
-          {error && (
-            <div
-              role="alert"
-              className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
-            >
-              <p className="font-medium">{error}</p>
-              {lockoutSec > 0 && (
-                <p className="mt-1 text-xs font-semibold text-rose-700">
-                  {my ? 'ထပ်မံကြိုးစားနိုင်မည့်အချိန်:' : 'Try again in:'}{' '}
-                  <span className="font-mono">{formatCountdown(lockoutSec)}</span>
-                </p>
-              )}
-              {lockoutSec === 0 && remainingAttempts !== null && remainingAttempts <= 3 && (
-                <p className="mt-1 text-xs text-rose-600">
-                  {my
-                    ? `ကျန်ရှိသော ကြိုးစားခွင့်: ${remainingAttempts} ကြိမ်`
-                    : `Remaining attempts before cooldown: ${remainingAttempts}`}
-                </p>
-              )}
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4" autoComplete="on">
-            {/* Hidden honeypot field for bot detection */}
-            <div className="hidden" aria-hidden="true">
-              <label htmlFor="website">Website</label>
-              <input
-                id="website"
-                name="website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ticket-email"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+              <div
+                role="tablist"
+                aria-label="Portal selection"
+                className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-1"
               >
-                {my ? 'အီးမေးလ်လိပ်စာ' : 'Email Address'}
-              </label>
-              <input
-                id="ticket-email"
-                type="email"
-                required
-                autoComplete="email"
-                placeholder={
-                  portal === 'engineer' ? 'engineer@winterarc.mm' : 'partner@company.com'
-                }
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={submitting || lockoutSec > 0}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="ticket-password"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
-              >
-                {my ? 'စကားဝှက်' : 'Password'}
-              </label>
-              <div className="relative">
-                <input
-                  id="ticket-password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  minLength={6}
-                  maxLength={128}
-                  autoComplete="current-password"
-                  placeholder="••••••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={submitting || lockoutSec > 0}
-                  className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100"
-                />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg px-2 py-1 text-xs font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                  role="tab"
+                  aria-selected={portal === 'customer'}
+                  onClick={() => {
+                    setPortal('customer')
+                    setError('')
+                  }}
+                  className={`flex flex-col items-start border px-4 py-3.5 text-left transition ${
+                    portal === 'customer'
+                      ? 'border-[#1D4ED8] border-l-[3px] bg-white text-[#111827]'
+                      : 'border-[#D8DFE6] bg-white/60 text-[#52606D] hover:border-[#94A3B8] hover:bg-white'
+                  }`}
                 >
-                  {showPassword ? (my ? 'ဖျောက်' : 'Hide') : my ? 'ပြ' : 'Show'}
+                  <span className="text-base font-bold text-[#111827]">
+                    Customers &amp; Partners
+                  </span>
+                  <span className="mt-0.5 text-xs text-[#52606D]">
+                    {my
+                      ? 'Ticket အသစ်ဖွင့်ရန်၊ ဓာတ်ပုံတွဲရန်နှင့် အခြေအနေကြည့်ရန်'
+                      : 'Open issues, attach screenshots, and follow engineer updates.'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={portal === 'engineer'}
+                  onClick={() => {
+                    setPortal('engineer')
+                    setError('')
+                  }}
+                  className={`flex flex-col items-start border px-4 py-3.5 text-left transition ${
+                    portal === 'engineer'
+                      ? 'border-[#111827] border-l-[3px] bg-[#111827] text-white'
+                      : 'border-[#D8DFE6] bg-white/60 text-[#52606D] hover:border-[#94A3B8] hover:bg-white'
+                  }`}
+                >
+                  <span
+                    className={`text-base font-bold ${
+                      portal === 'engineer' ? 'text-white' : 'text-[#111827]'
+                    }`}
+                  >
+                    Support Engineers
+                  </span>
+                  <span
+                    className={`mt-0.5 text-xs ${
+                      portal === 'engineer' ? 'text-[#CBD5E1]' : 'text-[#52606D]'
+                    }`}
+                  >
+                    {my
+                      ? 'Ticket များကို စီမံခန့်ခွဲရန်၊ အခြေအနေပြောင်းရန်နှင့် ဖြေရှင်းရန်'
+                      : 'Triage priority queues, assign owners, and resolve tickets.'}
+                  </span>
                 </button>
               </div>
             </div>
-
-            <button
-              type="submit"
-              disabled={submitting || lockoutSec > 0}
-              className={`mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-sm transition disabled:opacity-60 ${
-                portal === 'engineer'
-                  ? 'bg-slate-900 hover:bg-slate-800'
-                  : 'bg-blue-600 hover:bg-blue-700'
-              }`}
-            >
-              {submitting
-                ? my
-                  ? 'ဝင်ရောက်နေသည်...'
-                  : 'Signing in...'
-                : lockoutSec > 0
-                  ? `${my ? 'ခဏစောင့်ပါ' : 'Locked'} (${formatCountdown(lockoutSec)})`
-                  : portal === 'engineer'
-                    ? my
-                      ? 'Support Engineers သို့ ဝင်ရောက်ရန်'
-                      : 'Sign in as Support Engineer'
-                    : my
-                      ? 'Customers & Partners သို့ ဝင်ရောက်ရန်'
-                      : 'Sign in as Customer & Partner'}
-            </button>
-          </form>
-
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
-            <span>
-              {my
-                ? 'အကောင့်မရှိသေးပါက Winter Arc Myanmar သို့ ဆက်သွယ်ပါ။'
-                : 'Need an account? Contact Winter Arc Myanmar.'}
-            </span>
-            <Link
-              href={localizedPath(locale, '/#contact')}
-              className="font-semibold text-blue-600 hover:underline"
-            >
-              {my ? 'ဆက်သွယ်ရန် →' : 'Contact us →'}
-            </Link>
           </div>
-        </div>
+
+          <div className="mt-4 hidden items-center justify-between border-t border-[#D8DFE6] pt-4 text-xs text-[#52606D] lg:flex">
+            <span className="inline-flex items-center gap-1.5">
+              <LockIcon className="h-3.5 w-3.5 text-[#111827]" />
+              {my
+                ? 'အကောင့်အားလုံးကို Winter Arc Myanmar မှ စီစဉ်ပေးထားပါသည်။'
+                : 'Provisioned access only. Rate-limited session authentication.'}
+            </span>
+          </div>
+        </section>
+
+        {/* Right Sign-In Desk */}
+        <section className="flex flex-col justify-center bg-white px-6 py-6 sm:px-10 lg:col-span-6 lg:px-14">
+          <div className="mx-auto w-full max-w-md">
+            <div className="border-b border-[#D8DFE6] pb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1D4ED8]">
+                {portal === 'engineer' ? 'Support Engineers' : 'Customers & Partners'}
+              </p>
+              <h2 className="mt-1 text-2xl font-normal text-[#111827]">
+                {my ? 'အကောင့်ဝင်ရောက်ရန်' : 'Sign in to continue'}
+              </h2>
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 border border-[#DC2626]/40 border-l-[3px] border-l-[#DC2626] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#991B1B]"
+              >
+                <p>{error}</p>
+                {lockoutSec > 0 && (
+                  <p className="mt-1 font-mono text-xs font-semibold">
+                    {my ? 'ထပ်မံကြိုးစားနိုင်မည့်အချိန်:' : 'Cooldown:'}{' '}
+                    {formatCountdown(lockoutSec)}
+                  </p>
+                )}
+                {lockoutSec === 0 && remainingAttempts !== null && remainingAttempts <= 3 && (
+                  <p className="mt-1 text-xs">
+                    {my
+                      ? `ကျန်ရှိသော ကြိုးစားခွင့်: ${remainingAttempts}`
+                      : `Attempts remaining before lockout: ${remainingAttempts}`}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="mt-5 space-y-4" autoComplete="on">
+              {/* Hidden honeypot field */}
+              <div className="hidden" aria-hidden="true">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  name="website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ticket-email"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-[#52606D]"
+                >
+                  {my ? 'အီးမေးလ်လိပ်စာ' : 'Email Address'}
+                </label>
+                <input
+                  id="ticket-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  placeholder={
+                    portal === 'engineer' ? 'engineer@winterarc.mm' : 'partner@company.com'
+                  }
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  disabled={submitting || lockoutSec > 0}
+                  className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none disabled:bg-[#F4F6F8]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="ticket-password"
+                  className="mb-1 block text-xs font-semibold uppercase tracking-[0.08em] text-[#52606D]"
+                >
+                  {my ? 'စကားဝှက်' : 'Password'}
+                </label>
+                <div className="relative">
+                  <input
+                    id="ticket-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    maxLength={128}
+                    autoComplete="current-password"
+                    placeholder="Enter your password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={submitting || lockoutSec > 0}
+                    className="w-full border border-[#CBD5E1] bg-white px-3.5 py-2.5 pr-16 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#1D4ED8] focus:outline-none disabled:bg-[#F4F6F8]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 px-2 py-1 text-xs text-[#52606D] hover:text-[#111827]"
+                  >
+                    {showPassword ? (my ? 'ဖျောက်' : 'Hide') : my ? 'ပြ' : 'Show'}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={submitting || lockoutSec > 0}
+                className={`w-full px-4 py-3 text-sm font-semibold tracking-wide text-white transition disabled:opacity-50 ${
+                  portal === 'engineer'
+                    ? 'bg-[#111827] hover:bg-[#1F2937]'
+                    : 'bg-[#1D4ED8] hover:bg-[#1E40AF]'
+                }`}
+              >
+                {submitting
+                  ? my
+                    ? 'ဝင်ရောက်နေသည်...'
+                    : 'Signing in...'
+                  : lockoutSec > 0
+                    ? `${my ? 'ခဏစောင့်ပါ' : 'Locked'} (${formatCountdown(lockoutSec)})`
+                    : portal === 'engineer'
+                      ? my
+                        ? 'Support Engineers သို့ ဝင်ရောက်ရန်'
+                        : 'Sign in as Support Engineer'
+                      : my
+                        ? 'Customers & Partners သို့ ဝင်ရောက်ရန်'
+                        : 'Sign in as Customer & Partner'}
+              </button>
+            </form>
+
+            <div className="mt-5 flex items-center justify-between border-t border-[#D8DFE6] pt-3 text-xs text-[#52606D]">
+              <span>
+                {my
+                  ? 'အကောင့်လိုအပ်ပါက ဆက်သွယ်ပါ။'
+                  : 'Need an account provisioned?'}
+              </span>
+              <Link
+                href={localizedPath(locale, '/#contact')}
+                className="font-semibold text-[#1D4ED8] underline underline-offset-4 hover:text-[#1E40AF]"
+              >
+                {my ? 'ဆက်သွယ်ရန်' : 'Contact Winter Arc'}
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   )

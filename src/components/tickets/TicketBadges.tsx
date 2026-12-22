@@ -14,24 +14,22 @@ import type {
 } from '@/lib/tickets/types'
 import type { Locale } from '@/lib/i18n'
 
-const PRIORITY_STYLES: Record<TicketPriority, string> = {
-  low: 'bg-slate-100 text-slate-700 border-slate-200',
-  mid: 'bg-amber-50 text-amber-800 border-amber-200',
-  high: 'bg-rose-50 text-rose-700 border-rose-200',
-}
+export const SERIF_FONT_STYLE = {
+  fontFamily: '"Times New Roman", Times, Georgia, var(--font-myanmar), serif',
+} as const
 
-const PRIORITY_DOTS: Record<TicketPriority, string> = {
-  low: 'bg-slate-400',
-  mid: 'bg-amber-500',
-  high: 'bg-rose-500',
+const PRIORITY_STYLES: Record<TicketPriority, string> = {
+  low: 'border-[#CBD5E1] bg-[#F8FAFC] text-[#475569]',
+  mid: 'border-[#D97706]/40 bg-[#FFFBEB] text-[#92400E]',
+  high: 'border-[#DC2626]/40 bg-[#FEF2F2] text-[#991B1B]',
 }
 
 const STATUS_STYLES: Record<TicketStatus, string> = {
-  open: 'bg-blue-50 text-blue-700 border-blue-200',
-  in_progress: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  pending: 'bg-amber-50 text-amber-800 border-amber-200',
-  done: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  closed: 'bg-slate-100 text-slate-600 border-slate-200',
+  open: 'border-[#1D4ED8]/35 bg-[#EFF6FF] text-[#1E40AF]',
+  in_progress: 'border-[#4338CA]/35 bg-[#EEF2FF] text-[#3730A3]',
+  pending: 'border-[#B45309]/35 bg-[#FFFBEB] text-[#92400E]',
+  done: 'border-[#047857]/35 bg-[#ECFDF5] text-[#065F46]',
+  closed: 'border-[#94A3B8]/50 bg-[#F1F5F9] text-[#475569]',
 }
 
 export function PriorityBadge({
@@ -43,9 +41,8 @@ export function PriorityBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${PRIORITY_STYLES[priority]}`}
+      className={`inline-flex items-center border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${PRIORITY_STYLES[priority]}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${PRIORITY_DOTS[priority]}`} />
       {PRIORITY_LABELS[priority]?.[locale] || priority}
     </span>
   )
@@ -60,7 +57,7 @@ export function StatusBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em] ${STATUS_STYLES[status]}`}
     >
       {STATUS_LABELS[status]?.[locale] || status}
     </span>
@@ -75,9 +72,43 @@ export function CategoryBadge({
   locale?: Locale
 }) {
   return (
-    <span className="inline-flex items-center rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-600">
+    <span className="inline-flex items-center border border-[#D8DFE6] bg-[#F4F6F8] px-2 py-0.5 text-[11px] text-[#52606D]">
       {CATEGORY_LABELS[category]?.[locale] || category}
     </span>
+  )
+}
+
+export function PaperclipIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+        d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"
+      />
+    </svg>
+  )
+}
+
+export function LockIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={1.6}
+        d="M16 11V7a4 4 0 00-8 0v4M5 11h14v10H5V11z"
+      />
+    </svg>
+  )
+}
+
+export function CloseIcon({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d="M6 18L18 6M6 6l12 12" />
+    </svg>
   )
 }
 
@@ -117,14 +148,11 @@ export function AttachmentGallery({
           return (
             <div
               key={att.fileId}
-              className="flex items-center gap-1.5 rounded-lg border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-500"
+              className="flex items-center border border-dashed border-[#CBD5E1] bg-[#F4F6F8] px-2.5 py-1.5 text-xs italic text-[#52606D]"
             >
-              <span>🗑️</span>
-              <span>
-                {locale === 'my'
-                  ? 'ဓာတ်ပုံသက်တမ်းကုန်ဆုံးပြီး (၃ ရက်)'
-                  : 'Photo deleted (3-day retention)'}
-              </span>
+              {locale === 'my'
+                ? 'ဓာတ်ပုံသက်တမ်းကုန်ဆုံးပြီး ဖျက်ပြီးပါပြီ'
+                : 'Photo removed per retention policy'}
             </div>
           )
         }
@@ -135,7 +163,7 @@ export function AttachmentGallery({
             key={att.fileId}
             type="button"
             onClick={() => setPreviewUrl(src)}
-            className="group relative overflow-hidden rounded-lg border border-slate-200 bg-slate-100 transition hover:border-blue-400"
+            className="group relative overflow-hidden border border-[#D8DFE6] bg-[#F4F6F8] transition hover:border-[#1D4ED8]"
             title={att.name}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -143,9 +171,9 @@ export function AttachmentGallery({
               src={src}
               alt={att.name}
               loading="lazy"
-              className="h-24 w-28 object-cover transition group-hover:scale-105"
+              className="h-20 w-24 object-cover"
             />
-            <span className="absolute bottom-0 inset-x-0 truncate bg-slate-900/65 px-1.5 py-0.5 text-[10px] text-white">
+            <span className="absolute bottom-0 inset-x-0 truncate bg-[#111827]/75 px-1.5 py-0.5 text-[10px] text-white">
               {att.name}
             </span>
           </button>
@@ -157,22 +185,22 @@ export function AttachmentGallery({
           role="dialog"
           aria-modal="true"
           onClick={() => setPreviewUrl(null)}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#111827]/85 p-4"
         >
           <div className="relative max-h-[90vh] max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={() => setPreviewUrl(null)}
-              className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-bold text-slate-900 shadow-lg hover:bg-slate-100"
+              className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center border border-[#D8DFE6] bg-white text-[#111827] hover:bg-[#F4F6F8]"
               aria-label="Close preview"
             >
-              ✕
+              <CloseIcon className="h-4 w-4" />
             </button>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={previewUrl}
               alt="Attachment preview"
-              className="max-h-[85vh] max-w-full rounded-xl border border-white/20 object-contain shadow-2xl"
+              className="max-h-[85vh] max-w-full border border-white/20 object-contain"
             />
           </div>
         </div>
