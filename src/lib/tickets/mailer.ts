@@ -31,7 +31,7 @@ export async function sendMail(payload: MailPayload): Promise<{ ok: boolean; err
     process.env.NOTIFY_FROM_EMAIL ||
     process.env.SMTP_FROM ||
     process.env.SMTP_USER ||
-    'Winter Arc Support <support@winterarc.asia>'
+    'Winter Arc Support <support@noreply.winterarc.asia>'
 
   // 1. Resend HTTP API
   if (process.env.RESEND_API_KEY) {
