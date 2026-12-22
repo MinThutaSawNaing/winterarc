@@ -18,10 +18,13 @@ const navItems = [
   // { name: 'Team', href: '#team' },
   { name: 'Our Approach', href: '#delivery' },
   { name: 'Loli', href: '#loli' },
+  { name: 'Support', href: '/support' },
   { name: 'Contact', href: '#contact' },
 ] as const
 
-const sectionIds = navItems.map((item) => item.href.replace('#', ''))
+const sectionIds = navItems
+  .filter((item) => item.href.startsWith('#'))
+  .map((item) => item.href.replace('#', ''))
 
 function CalendarIcon() {
   return (
@@ -41,10 +44,11 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   const pathname = usePathname()
   const homePath = localizedPath(locale, '/')
   const isHomePage = pathname === homePath || pathname === `${homePath}/`
-  const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli', 'ဆက်သွယ်ရန်'][index] : item.name }))
+  const isSupportPage = pathname.includes('/support')
+  const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli', 'အကူအညီ', 'ဆက်သွယ်ရန်'][index] : item.name }))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState(isHomePage ? 'home' : '')
+  const [activeSection, setActiveSection] = useState(isSupportPage ? '/support' : isHomePage ? 'home' : '')
   const [contactModalOpen, setContactModalOpen] = useState(false)
   const mobileNavId = 'primary-navigation'
 
@@ -99,6 +103,12 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   }, [])
 
   const scrollToSection = (href: string) => {
+    if (href.startsWith('/')) {
+      setMobileMenuOpen(false)
+      window.location.assign(localizedPath(locale, href))
+      return
+    }
+
     if (!isHomePage) {
       window.location.assign(localizedPath(locale, href))
       return

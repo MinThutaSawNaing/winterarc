@@ -6,4 +6,4 @@
 
 [[edge_functions]]
   function = "language-redirect"
-  pattern = "^/(?:$|services(?:/.*)?$|privacy/?$|terms/?$|cookies/?$)"
+  pattern = "^/(?:$|services(?:/.*)?$|support(?:/.*)?$|privacy/?$|terms/?$|cookies/?$)"
