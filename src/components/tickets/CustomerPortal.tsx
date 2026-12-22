@@ -31,6 +31,7 @@ import {
   SERIF_FONT_STYLE,
   StatusBadge,
 } from './TicketBadges'
+import ChangePasswordModal from './ChangePasswordModal'
 
 export default function CustomerPortal({
   locale,
@@ -55,8 +56,9 @@ export default function CustomerPortal({
   const syncVersionRef = useRef<number>(0)
   const [liveStatus, setLiveStatus] = useState<'live' | 'syncing'>('live')
 
-  // New Ticket Modal
+  // New Ticket & Password Modals
   const [newModalOpen, setNewModalOpen] = useState(false)
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [subject, setSubject] = useState('')
   const [category, setCategory] = useState<TicketCategory>('technical')
   const [priority, setPriority] = useState<TicketPriority>('mid')
@@ -349,6 +351,13 @@ export default function CustomerPortal({
             className="bg-[#38BDF8] px-3.5 py-1.5 text-xs font-bold text-[#0B1220] transition hover:bg-[#67E8F9]"
           >
             {my ? '+ Ticket အသစ်ဖွင့်ရန်' : '+ New Ticket'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="border border-[#334155] bg-transparent px-3 py-1.5 text-xs font-semibold text-[#E2E8F0] hover:bg-[#132238]"
+          >
+            {my ? 'စကားဝှက်ပြောင်း' : 'Password'}
           </button>
           <button
             type="button"
@@ -846,6 +855,11 @@ export default function CustomerPortal({
           </div>
         </div>
       )}
+      <ChangePasswordModal
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        locale={locale}
+      />
     </main>
   )
 }

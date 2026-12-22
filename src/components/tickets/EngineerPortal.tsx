@@ -34,6 +34,7 @@ import {
   SERIF_FONT_STYLE,
   StatusBadge,
 } from './TicketBadges'
+import ChangePasswordModal from './ChangePasswordModal'
 
 interface AccountItem {
   id: string
@@ -102,8 +103,13 @@ export default function EngineerPortal({
   const [actionMsg, setActionMsg] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
-  // Accounts Provisioning Modal (Admin only)
+  // Accounts Provisioning & Password Modals
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false)
   const [accountsModalOpen, setAccountsModalOpen] = useState(false)
+  const [resetUserId, setResetUserId] = useState<string | null>(null)
+  const [resetPasswordVal, setResetPasswordVal] = useState('')
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const [resettingPassword, setResettingPassword] = useState(false)
   const [accounts, setAccounts] = useState<AccountItem[]>([])
   const [loadingAccounts, setLoadingAccounts] = useState(false)
   const [newAccName, setNewAccName] = useState('')
@@ -356,6 +362,34 @@ export default function EngineerPortal({
     }
   }
 
+  const handleAdminResetPassword = async (targetUser: AccountItem) => {
+    if (!user.isAdmin || resettingPassword) return
+    setAccError('')
+    setAccSuccess('')
+    setResettingPassword(true)
+    try {
+      const res = await fetch(`/api/tickets/admin/users/${targetUser.id}/password`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword: resetPasswordVal }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setAccError(data.error || 'Could not reset password.')
+        setResettingPassword(false)
+        return
+      }
+      setAccSuccess(`Password reset for ${targetUser.email}. Previous sessions revoked.`)
+      setResetUserId(null)
+      setResetPasswordVal('')
+      setShowResetPassword(false)
+    } catch {
+      setAccError('Network error while resetting password.')
+    } finally {
+      setResettingPassword(false)
+    }
+  }
+
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault()
     if (creatingAcc) return
@@ -514,6 +548,14 @@ export default function EngineerPortal({
             <span className="h-2 w-2 rounded-full bg-[#67E8F9]" />
             {liveStatus === 'syncing' ? 'Syncing' : 'Live'}
           </span>
+
+          <button
+            type="button"
+            onClick={() => setPasswordModalOpen(true)}
+            className="border border-[#334155] px-2.5 py-1 text-xs text-[#CBD5E1] hover:bg-[#132238]"
+          >
+            Password
+          </button>
 
           <button
             type="button"
@@ -1158,34 +1200,95 @@ export default function EngineerPortal({
               ) : (
                 <div className="divide-y divide-[#E2E8F0] border border-[#D8DFE6]">
                   {accounts.map((acc) => (
-                    <div
-                      key={acc.id}
-                      className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs"
-                    >
-                      <div>
-                        <p className="font-bold text-[#111827]">
-                          {acc.name}{' '}
-                          {acc.org && (
-                            <span className="font-normal text-[#52606D]">— {acc.org}</span>
-                          )}
-                        </p>
-                        <p className="font-mono text-[11px] text-[#52606D]">{acc.email}</p>
+                    <div key={acc.id} className="px-3.5 py-2.5 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <p className="font-bold text-[#111827]">
+                            {acc.name}{' '}
+                            {acc.org && (
+                              <span className="font-normal text-[#52606D]">— {acc.org}</span>
+                            )}
+                          </p>
+                          <p className="font-mono text-[11px] text-[#52606D]">{acc.email}</p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${
+                              acc.isAdmin
+                                ? 'border-[#CA8A04]/50 bg-[#FEFCE8] text-[#854D0E]'
+                                : acc.role === 'engineer'
+                                  ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                                  : 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]'
+                            }`}
+                          >
+                            {acc.isAdmin
+                              ? 'Admin'
+                              : acc.role === 'engineer'
+                                ? 'Support Engineer'
+                                : 'Customer & Partner'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (resetUserId === acc.id) {
+                                setResetUserId(null)
+                                setResetPasswordVal('')
+                              } else {
+                                setResetUserId(acc.id)
+                                setResetPasswordVal('')
+                                setShowResetPassword(false)
+                                setAccError('')
+                                setAccSuccess('')
+                              }
+                            }}
+                            className="border border-[#CBD5E1] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0B1220] hover:border-[#38BDF8]"
+                          >
+                            {resetUserId === acc.id ? 'Cancel' : 'Reset Password'}
+                          </button>
+                        </div>
                       </div>
-                      <span
-                        className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${
-                          acc.isAdmin
-                            ? 'border-[#CA8A04]/50 bg-[#FEFCE8] text-[#854D0E]'
-                            : acc.role === 'engineer'
-                              ? 'border-[#111827] bg-[#111827] text-white'
-                              : 'border-[#1D4ED8]/40 bg-[#EFF6FF] text-[#1D4ED8]'
-                        }`}
-                      >
-                        {acc.isAdmin
-                          ? 'Admin'
-                          : acc.role === 'engineer'
-                            ? 'Support Engineer'
-                            : 'Customer & Partner'}
-                      </span>
+
+                      {resetUserId === acc.id && (
+                        <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-[#E2E8F0] pt-2.5">
+                          <div className="relative min-w-[200px] flex-1">
+                            <input
+                              type={showResetPassword ? 'text' : 'password'}
+                              minLength={12}
+                              maxLength={128}
+                              autoComplete="new-password"
+                              placeholder="New strong password (12+ chars)"
+                              value={resetPasswordVal}
+                              onChange={(e) => setResetPasswordVal(e.target.value)}
+                              className="w-full border border-[#CBD5E1] bg-white px-2.5 py-1.5 pr-12 font-mono text-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowResetPassword((p) => !p)}
+                              className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-[#52606D]"
+                            >
+                              {showResetPassword ? 'Hide' : 'Show'}
+                            </button>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResetPasswordVal(generateStrongPassword(16))
+                              setShowResetPassword(true)
+                            }}
+                            className="border border-[#CBD5E1] bg-[#F4F9FC] px-2.5 py-1.5 text-[11px] font-semibold text-[#0284C7]"
+                          >
+                            Generate
+                          </button>
+                          <button
+                            type="button"
+                            disabled={resettingPassword || resetPasswordVal.length < 12}
+                            onClick={() => handleAdminResetPassword(acc)}
+                            className="bg-[#0B1220] px-3 py-1.5 text-[11px] font-semibold text-[#67E8F9] hover:bg-[#132238] disabled:opacity-50"
+                          >
+                            {resettingPassword ? 'Saving...' : 'Save Password'}
+                          </button>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1194,6 +1297,11 @@ export default function EngineerPortal({
           </div>
         </div>
       )}
+      <ChangePasswordModal
+        open={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+        locale={locale}
+      />
     </main>
   )
 }
