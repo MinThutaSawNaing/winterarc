@@ -8,6 +8,7 @@ export const TABLES = {
   attachments: 'ticket_attachments',
   rateLimits: 'login_rate_limits',
   syncState: 'sync_state',
+  notificationOtps: 'notification_otps',
 } as const
 
 export const PHOTO_BUCKET_ID = 'ticket_photos'

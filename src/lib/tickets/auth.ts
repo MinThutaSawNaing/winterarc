@@ -76,6 +76,8 @@ export async function getSessionUser(): Promise<TicketUser | null> {
       role,
       isAdmin,
       org: typeof prefs.org === 'string' ? prefs.org : '',
+      notifyEmail: typeof prefs.notifyEmail === 'string' ? prefs.notifyEmail : '',
+      notifyEnabled: Boolean(prefs.notifyEnabled && prefs.notifyEmail),
     }
   } catch {
     return null

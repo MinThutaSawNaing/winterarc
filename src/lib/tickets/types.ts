@@ -19,6 +19,8 @@ export interface TicketUser {
   role: UserRole
   isAdmin: boolean
   org: string
+  notifyEmail?: string
+  notifyEnabled?: boolean
 }
 
 export interface AttachmentMeta {

@@ -35,6 +35,7 @@ import {
   StatusBadge,
 } from './TicketBadges'
 import ChangePasswordModal from './ChangePasswordModal'
+import NotificationEmailModal from './NotificationEmailModal'
 
 interface AccountItem {
   id: string
@@ -103,8 +104,11 @@ export default function EngineerPortal({
   const [actionMsg, setActionMsg] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
-  // Accounts Provisioning & Password Modals
+  // Accounts Provisioning, Notification & Password Modals
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
+  const [notifyModalOpen, setNotifyModalOpen] = useState(false)
+  const [notifyEnabled, setNotifyEnabled] = useState(Boolean(user.notifyEnabled))
+  const [notifyEmail, setNotifyEmail] = useState(user.notifyEmail || '')
   const [accountsModalOpen, setAccountsModalOpen] = useState(false)
   const [resetUserId, setResetUserId] = useState<string | null>(null)
   const [resetPasswordVal, setResetPasswordVal] = useState('')
@@ -548,6 +552,18 @@ export default function EngineerPortal({
             <span className="h-2 w-2 rounded-full bg-[#67E8F9]" />
             {liveStatus === 'syncing' ? 'Syncing' : 'Live'}
           </span>
+
+          <button
+            type="button"
+            onClick={() => setNotifyModalOpen(true)}
+            className={`border px-2.5 py-1 text-xs font-semibold ${
+              notifyEnabled
+                ? 'border-[#38BDF8] bg-[#132238] text-[#67E8F9]'
+                : 'border-[#334155] text-[#CBD5E1] hover:bg-[#132238]'
+            }`}
+          >
+            {notifyEnabled ? 'Email Alerts: On' : 'Add Email Alerts'}
+          </button>
 
           <button
             type="button"
@@ -1301,6 +1317,17 @@ export default function EngineerPortal({
         open={passwordModalOpen}
         onClose={() => setPasswordModalOpen(false)}
         locale={locale}
+      />
+      <NotificationEmailModal
+        open={notifyModalOpen}
+        onClose={() => setNotifyModalOpen(false)}
+        locale={locale}
+        initialEmail={notifyEmail}
+        initialEnabled={notifyEnabled}
+        onUpdated={(em, en) => {
+          setNotifyEmail(em)
+          setNotifyEnabled(en)
+        }}
       />
     </main>
   )

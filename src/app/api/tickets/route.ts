@@ -10,6 +10,7 @@ import {
   VALID_STATUSES,
 } from '@/lib/tickets/constants'
 import { bumpSyncState, getSyncState, mapTicketRow } from '@/lib/tickets/sync'
+import { notifyEngineersOfNewTicket } from '@/lib/tickets/mailer'
 import type {
   AttachmentMeta,
   TicketCategory,
@@ -207,6 +208,17 @@ export async function POST(request: NextRequest) {
     priority: ticket.priority,
     customerName: ticket.customerName,
   })
+
+  // Send email notifications to verified Support Engineers (non-blocking)
+  notifyEngineersOfNewTicket({
+    ticketCode: ticket.ticketCode,
+    subject: ticket.subject,
+    priority: ticket.priority,
+    category: ticket.category,
+    customerName: ticket.customerName,
+    customerOrg: ticket.customerOrg,
+    description: ticket.description,
+  }).catch(() => {})
 
   return NextResponse.json({ ticket, syncVersion }, { status: 201 })
 }

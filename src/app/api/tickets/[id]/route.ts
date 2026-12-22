@@ -12,6 +12,7 @@ import {
   VALID_STATUSES,
 } from '@/lib/tickets/constants'
 import { bumpSyncState, getSyncState, mapMessageRow, mapTicketRow } from '@/lib/tickets/sync'
+import { notifyCustomerOfStatusUpdate } from '@/lib/tickets/mailer'
 import type { TicketPriority, TicketStatus } from '@/lib/tickets/types'
 
 export async function GET(
@@ -192,6 +193,14 @@ export async function PATCH(
     priority: ticket.priority,
     changes,
   })
+
+  notifyCustomerOfStatusUpdate({
+    ticketCode: ticket.ticketCode,
+    ticketSubject: ticket.subject,
+    customerId: ticket.customerId,
+    updatedBy: user.name,
+    changes,
+  }).catch(() => {})
 
   return NextResponse.json({ ticket, syncVersion })
 }

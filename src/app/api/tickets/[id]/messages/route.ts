@@ -4,6 +4,7 @@ import { createAdminClient } from '@/lib/appwrite'
 import { getSessionUser, verifySameOrigin } from '@/lib/tickets/auth'
 import { TABLES, TICKET_DB_ID } from '@/lib/tickets/constants'
 import { bumpSyncState, mapMessageRow, mapTicketRow } from '@/lib/tickets/sync'
+import { notifyOnTicketReply } from '@/lib/tickets/mailer'
 import type { AttachmentMeta } from '@/lib/tickets/types'
 
 export async function POST(
@@ -144,6 +145,19 @@ export async function POST(
     authorRole: user.role,
     isInternal,
   })
+
+  // Send email alert on public replies (never on internal notes)
+  notifyOnTicketReply({
+    ticketCode: ticket.ticketCode,
+    ticketSubject: ticket.subject,
+    customerId: ticket.customerId,
+    assigneeId: ticket.assigneeId,
+    authorId: user.id,
+    authorName: user.name,
+    authorRole: user.role,
+    isInternal,
+    replyBody: text || '(Photo attached)',
+  }).catch(() => {})
 
   return NextResponse.json({ message, syncVersion }, { status: 201 })
 }

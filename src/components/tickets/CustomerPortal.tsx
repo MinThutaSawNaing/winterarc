@@ -32,6 +32,7 @@ import {
   StatusBadge,
 } from './TicketBadges'
 import ChangePasswordModal from './ChangePasswordModal'
+import NotificationEmailModal from './NotificationEmailModal'
 
 export default function CustomerPortal({
   locale,
@@ -56,9 +57,12 @@ export default function CustomerPortal({
   const syncVersionRef = useRef<number>(0)
   const [liveStatus, setLiveStatus] = useState<'live' | 'syncing'>('live')
 
-  // New Ticket & Password Modals
+  // New Ticket, Notification & Password Modals
   const [newModalOpen, setNewModalOpen] = useState(false)
   const [passwordModalOpen, setPasswordModalOpen] = useState(false)
+  const [notifyModalOpen, setNotifyModalOpen] = useState(false)
+  const [notifyEnabled, setNotifyEnabled] = useState(Boolean(user.notifyEnabled))
+  const [notifyEmail, setNotifyEmail] = useState(user.notifyEmail || '')
   const [subject, setSubject] = useState('')
   const [category, setCategory] = useState<TicketCategory>('technical')
   const [priority, setPriority] = useState<TicketPriority>('mid')
@@ -351,6 +355,23 @@ export default function CustomerPortal({
             className="bg-[#38BDF8] px-3.5 py-1.5 text-xs font-bold text-[#0B1220] transition hover:bg-[#67E8F9]"
           >
             {my ? '+ Ticket အသစ်ဖွင့်ရန်' : '+ New Ticket'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setNotifyModalOpen(true)}
+            className={`border px-3 py-1.5 text-xs font-semibold transition ${
+              notifyEnabled
+                ? 'border-[#38BDF8] bg-[#132238] text-[#67E8F9]'
+                : 'border-[#334155] bg-transparent text-[#E2E8F0] hover:bg-[#132238]'
+            }`}
+          >
+            {notifyEnabled
+              ? my
+                ? 'အီးမေးလ်အသိပေးချက်: ဖွင့်ထား'
+                : 'Email Alerts: On'
+              : my
+                ? 'အီးမေးလ်အသိပေးချက် ထည့်ရန်'
+                : 'Add Email Alerts'}
           </button>
           <button
             type="button"
@@ -859,6 +880,17 @@ export default function CustomerPortal({
         open={passwordModalOpen}
         onClose={() => setPasswordModalOpen(false)}
         locale={locale}
+      />
+      <NotificationEmailModal
+        open={notifyModalOpen}
+        onClose={() => setNotifyModalOpen(false)}
+        locale={locale}
+        initialEmail={notifyEmail}
+        initialEnabled={notifyEnabled}
+        onUpdated={(em, en) => {
+          setNotifyEmail(em)
+          setNotifyEnabled(en)
+        }}
       />
     </main>
   )
