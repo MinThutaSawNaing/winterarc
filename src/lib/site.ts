@@ -27,7 +27,10 @@ export const googleSiteVerification =
   ''
 
 export const contactDetails = {
-  email: 'winterarcmyanmar@yahoo.com',
+  email: 'support@winterarc.asia',
+  fastResponseEmail: 'minthuta@winterarc.asia',
+  tiktok: 'https://www.tiktok.com/@winter_arc_myanmar',
+  tiktokHandle: '@winter_arc_myanmar',
   phone: '+95 9 977 144 320',
   whatsapp: 'https://wa.me/959977144320',
   facebook: 'https://www.facebook.com/share/1Hjr6iVb7q/',

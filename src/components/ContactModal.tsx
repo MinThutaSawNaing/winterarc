@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faEnvelope, faPhone, faXmark } from '@fortawesome/free-solid-svg-icons'
-import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
+import { faTiktok, faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { contactDetails } from '@/lib/site'
 import type { Locale } from '@/lib/i18n'
 
@@ -31,6 +31,14 @@ const contactOptions = [
     description: 'Send us a detailed message',
   },
   {
+    label: 'Email (fast response)',
+    value: contactDetails.fastResponseEmail,
+    href: `mailto:${contactDetails.fastResponseEmail}?subject=Inquiry%20from%20Website&body=Hello%20Winter%20Arc%20Myanmar,`,
+    icon: faEnvelope,
+    iconClass: 'text-blue-400',
+    description: 'Email Min Thuta for a fast response',
+  },
+  {
     label: 'WhatsApp',
     value: contactDetails.phone,
     href: contactDetails.whatsapp,
@@ -38,20 +46,30 @@ const contactOptions = [
     iconClass: 'text-emerald-400',
     description: 'Chat with us instantly',
   },
+  {
+    label: 'TikTok',
+    value: contactDetails.tiktokHandle,
+    href: contactDetails.tiktok,
+    icon: faTiktok,
+    iconClass: 'text-pink-400',
+    description: 'Connect with us on TikTok',
+  },
 ]
 
 export default function ContactModal({ open, onClose, locale = 'en' }: ContactModalProps) {
   const my = locale === 'my'
   const options = contactOptions.map((option) => ({
     ...option,
-    label: my ? ({ Call: 'ဖုန်းခေါ်ရန်', Email: 'Email' }[option.label] ?? option.label) : option.label,
+    label: my ? ({ Call: 'ဖုန်းခေါ်ရန်', Email: 'Email', 'Email (fast response)': 'Email (အမြန်တုံ့ပြန်မှုအတွက်)' }[option.label] ?? option.label) : option.label,
     description: my ? ({
       Call: 'ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက်ဖုန်းပြောဆိုရန်',
       Email: 'အသေးစိတ်အချက်အလက်တွေကို Email နဲ့ ပို့ရန်',
+      'Email (fast response)': 'အမြန်တုံ့ပြန်မှုအတွက် Min Thuta ထံ Email ပို့ရန်',
       WhatsApp: 'WhatsApp မှာ ချက်ချင်း စတင်ဆွေးနွေးရန်',
+      TikTok: 'TikTok မှာ ကျွန်တော်တို့နဲ့ ချိတ်ဆက်ရန်',
     }[option.label] ?? option.description) : option.description,
-    href: my && option.label === 'Email'
-      ? `mailto:${contactDetails.email}?subject=${encodeURIComponent('Website မှ စုံစမ်းမေးမြန်းခြင်း')}&body=${encodeURIComponent('မင်္ဂလာပါ Winter Arc Myanmar၊')}`
+    href: my && option.href.startsWith('mailto:')
+      ? `mailto:${option.value}?subject=${encodeURIComponent('Website မှ စုံစမ်းမေးမြန်းခြင်း')}&body=${encodeURIComponent('မင်္ဂလာပါ Winter Arc Myanmar၊')}`
       : option.href,
   }))
   const dialogRef = useRef<HTMLDialogElement>(null)
@@ -88,7 +106,7 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
       onClick={handleBackdropClick}
       onClose={onClose}
       aria-labelledby="contact-dialog-title"
-      className="fixed inset-0 z-[60] m-auto w-full max-w-md rounded-2xl border border-white/8 bg-[var(--color-panel-dark)] p-0 shadow-[var(--shadow-elevated)] backdrop:bg-[rgba(15,23,42,0.48)] backdrop:backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] m-auto max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/8 bg-[var(--color-panel-dark)] p-0 shadow-[var(--shadow-elevated)] backdrop:bg-[rgba(15,23,42,0.48)] backdrop:backdrop-blur-[2px]"
     >
       <div className="relative p-6 sm:p-8">
         <button
@@ -117,9 +135,9 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
             <a
               key={option.label}
               href={option.href}
-              target={option.label === 'WhatsApp' ? '_blank' : undefined}
+              target={option.href.startsWith('https://') ? '_blank' : undefined}
               rel={
-                option.label === 'WhatsApp'
+                option.href.startsWith('https://')
                   ? 'noopener noreferrer'
                   : undefined
               }
