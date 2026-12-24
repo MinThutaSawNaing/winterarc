@@ -30,11 +30,11 @@ html {
   scroll-padding-top: 5rem;
 }
 
-/* Desktop-only 80% zoom — the layout reads tighter on wide screens.
-   ponytail: compounds with the visitor's own browser zoom (80% of their level). */
+/* Desktop-only 94% zoom — the layout reads tighter on wide screens.
+   ponytail: compounds with the visitor's own browser zoom (94% of their level). */
 @media (min-width: 1024px) {
   html {
-    zoom: 80%;
+    zoom: 94%;
   }
 }
 
