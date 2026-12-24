@@ -18,7 +18,7 @@ const navItems = [
   { name: 'About', href: '#about' },
   // { name: 'Team', href: '#team' },
   { name: 'Our Approach', href: '#delivery' },
-  { name: 'Loli', href: '#loli' },
+  { name: 'Loli', href: '/loli' },
   { name: 'Support & Tickets', href: '/support' },
   { name: 'Contact', href: '#contact' },
 ] as const
@@ -46,10 +46,14 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
   const homePath = localizedPath(locale, '/')
   const isHomePage = pathname === homePath || pathname === `${homePath}/`
   const isSupportPage = pathname.includes('/support')
+  const isLoliPage = pathname.includes('/loli')
+  const isAppWorkspace = isSupportPage || isLoliPage
   const items = navItems.map((item, index) => ({ ...item, name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli', 'အကူအညီနှင့် Ticket', 'ဆက်သွယ်ရန်'][index] : item.name }))
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [activeSection, setActiveSection] = useState(isSupportPage ? '/support' : isHomePage ? 'home' : '')
+  const [activeSection, setActiveSection] = useState(
+    isSupportPage ? '/support' : isLoliPage ? '/loli' : isHomePage ? 'home' : ''
+  )
   const [contactModalOpen, setContactModalOpen] = useState(false)
   const mobileNavId = 'primary-navigation'
 
@@ -207,7 +211,7 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
         </button>
       </div>
 
-      {!isSupportPage && <EventBanner locale={locale} />}
+      {!isAppWorkspace && <EventBanner locale={locale} />}
 
       <MobileNav
         locale={locale}

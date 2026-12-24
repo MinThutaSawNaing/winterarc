@@ -9,13 +9,13 @@ const footerLinks = [
   { name: 'Services', href: '/services' },
   { name: 'About', href: '/#about' },
   { name: 'Our Approach', href: '/#delivery' },
-  { name: 'Solution Examples', href: '/#portfolio' },
+  { name: 'Loli AI', href: '/loli' },
   { name: 'Contact', href: '/#contact' },
 ]
 
 export default function Footer({ locale = 'en' }: { locale?: Locale }) {
   const my = locale === 'my'
-  const links = footerLinks.map((item, index) => ({ name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Solution နမူနာများ', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
+  const links = footerLinks.map((item, index) => ({ name: my ? ['ပင်မစာမျက်နှာ', 'ဝန်ဆောင်မှုများ', 'ကျွန်တော်တို့အကြောင်း', 'လုပ်ဆောင်ပုံ', 'Loli AI', 'ဆက်သွယ်ရန်'][index] : item.name, href: localizedPath(locale, item.href) }))
   return (
     <footer data-snow-surface="dark" className="bg-[var(--color-panel-dark)] text-white">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-14">

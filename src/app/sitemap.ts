@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     return []
   }
 
-  return ['', '/services', ...services.map((service) => `/services/${service.slug}`), '/privacy', '/terms', '/cookies'].flatMap((path) => locales.map((locale) => ({
+  return ['', '/services', '/loli', ...services.map((service) => `/services/${service.slug}`), '/privacy', '/terms', '/cookies'].flatMap((path) => locales.map((locale) => ({
     url: `${siteUrl}${localizedPath(locale, path || '/')}`,
     alternates: { languages: languageAlternates(path || '/') },
   })))
