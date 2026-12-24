@@ -119,6 +119,7 @@ export default function EngineerPortal({
   const [resetPasswordVal, setResetPasswordVal] = useState('')
   const [showResetPassword, setShowResetPassword] = useState(false)
   const [resettingPassword, setResettingPassword] = useState(false)
+  const [updatingRoleUserId, setUpdatingRoleUserId] = useState<string | null>(null)
   const [accounts, setAccounts] = useState<AccountItem[]>([])
   const [loadingAccounts, setLoadingAccounts] = useState(false)
   const [newAccName, setNewAccName] = useState('')
@@ -397,6 +398,37 @@ export default function EngineerPortal({
       setAccError('Network error while resetting password.')
     } finally {
       setResettingPassword(false)
+    }
+  }
+
+  const handleAdminChangeRole = async (targetUser: AccountItem, tier: AccountTier) => {
+    if (!user.isAdmin || updatingRoleUserId) return
+    setAccError('')
+    setAccSuccess('')
+    setUpdatingRoleUserId(targetUser.id)
+    try {
+      const res = await fetch(`/api/tickets/admin/users/${targetUser.id}/role`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier }),
+      })
+      const data = await res.json()
+      if (!res.ok) {
+        setAccError(data.error || 'Could not update role.')
+        return
+      }
+      const labelMap: Record<AccountTier, string> = {
+        customer: 'Customer & Partner',
+        engineer: 'Support Engineer',
+        supervisor: 'Supervisor',
+        admin: 'Admin',
+      }
+      setAccSuccess(`Role for ${targetUser.email} updated to ${labelMap[tier]}.`)
+      await fetchAccounts()
+    } catch {
+      setAccError('Network error while updating role.')
+    } finally {
+      setUpdatingRoleUserId(null)
     }
   }
 
@@ -1263,8 +1295,27 @@ export default function EngineerPortal({
                           <p className="font-mono text-[11px] text-[#52606D]">{acc.email}</p>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span
-                            className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${
+                          <select
+                            aria-label={`Role for ${acc.name}`}
+                            disabled={acc.id === user.id || updatingRoleUserId === acc.id}
+                            title={
+                              acc.id === user.id
+                                ? 'You cannot change your own Admin role'
+                                : 'Switch account role'
+                            }
+                            value={
+                              acc.isAdmin
+                                ? 'admin'
+                                : acc.isSupervisor
+                                  ? 'supervisor'
+                                  : acc.role === 'engineer'
+                                    ? 'engineer'
+                                    : 'customer'
+                            }
+                            onChange={(e) =>
+                              handleAdminChangeRole(acc, e.target.value as AccountTier)
+                            }
+                            className={`border px-2 py-0.5 text-[11px] font-semibold focus:outline-none disabled:opacity-65 ${
                               acc.isAdmin
                                 ? 'border-[#CA8A04]/50 bg-[#FEFCE8] text-[#854D0E]'
                                 : acc.isSupervisor
@@ -1274,14 +1325,19 @@ export default function EngineerPortal({
                                     : 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]'
                             }`}
                           >
-                            {acc.isAdmin
-                              ? 'Admin'
-                              : acc.isSupervisor
-                                ? 'Supervisor'
-                                : acc.role === 'engineer'
-                                  ? 'Support Engineer'
-                                  : 'Customer & Partner'}
-                          </span>
+                            <option value="customer" className="bg-white text-[#0B1220]">
+                              Customer &amp; Partner
+                            </option>
+                            <option value="engineer" className="bg-white text-[#0B1220]">
+                              Support Engineer
+                            </option>
+                            <option value="supervisor" className="bg-white text-[#0B1220]">
+                              Supervisor
+                            </option>
+                            <option value="admin" className="bg-white text-[#0B1220]">
+                              Admin
+                            </option>
+                          </select>
                           <button
                             type="button"
                             onClick={() => {
