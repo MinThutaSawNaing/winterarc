@@ -3,7 +3,9 @@ import { Query } from 'node-appwrite'
 import { createAdminClient } from '@/lib/appwrite'
 import { extractRoleFromLabels } from './auth'
 import {
+  buildCustomerNewTicketEmail,
   buildNewTicketEmail,
+  buildTicketAssignedEmail,
   buildTicketReplyEmail,
   buildTicketStatusUpdateEmail,
 } from './email-templates'
@@ -127,22 +129,69 @@ async function getAllVerifiedEngineerEmails(): Promise<string[]> {
   }
 }
 
-export async function notifyEngineersOfNewTicket(params: {
+export async function notifyOnNewTicket(params: {
   ticketCode: string
   subject: string
   priority: string
   category: string
+  customerId: string
   customerName: string
   customerOrg?: string
   description: string
 }) {
   if (!isMailerConfigured()) return
-  const recipients = await getAllVerifiedEngineerEmails()
-  if (recipients.length === 0) return
-  const email = buildNewTicketEmail(params)
-  await Promise.allSettled(
-    recipients.map((to) => sendMail({ to, ...email }))
+
+  // 1. New ticket is unassigned -> notify all verified staff (Engineers, Supervisors, Admins)
+  const staffRecipients = await getAllVerifiedEngineerEmails()
+  const staffEmail = buildNewTicketEmail(params)
+  const jobs: Promise<unknown>[] = staffRecipients.map((to) =>
+    sendMail({ to, ...staffEmail })
   )
+
+  // 2. Notify ONLY the client who created this ticket (never other clients)
+  const customerEmail = await getVerifiedNotificationEmail(params.customerId)
+  if (customerEmail && !staffRecipients.includes(customerEmail)) {
+    const confirmation = buildCustomerNewTicketEmail({
+      ticketCode: params.ticketCode,
+      subject: params.subject,
+      priority: params.priority,
+      category: params.category,
+      customerName: params.customerName,
+    })
+    jobs.push(sendMail({ to: customerEmail, ...confirmation }))
+  }
+
+  await Promise.allSettled(jobs)
+}
+
+export async function notifyOnTicketAssigned(params: {
+  ticketCode: string
+  ticketSubject: string
+  priority: string
+  category: string
+  customerName: string
+  customerOrg?: string
+  assigneeId: string
+  assignedById: string
+  assignedByName: string
+}) {
+  if (!isMailerConfigured() || !params.assigneeId) return
+  if (params.assigneeId === params.assignedById) return
+
+  // Notify ONLY the assigned engineer
+  const assigneeEmail = await getVerifiedNotificationEmail(params.assigneeId)
+  if (!assigneeEmail) return
+
+  const email = buildTicketAssignedEmail({
+    ticketCode: params.ticketCode,
+    ticketSubject: params.ticketSubject,
+    priority: params.priority,
+    category: params.category,
+    customerName: params.customerName,
+    customerOrg: params.customerOrg,
+    assignedBy: params.assignedByName,
+  })
+  await sendMail({ to: assigneeEmail, ...email }).catch(() => {})
 }
 
 export async function notifyOnTicketReply(params: {
@@ -158,21 +207,34 @@ export async function notifyOnTicketReply(params: {
 }) {
   if (!isMailerConfigured() || params.isInternal) return
 
-  let recipients: string[] = []
+  const recipients: string[] = []
   if (params.authorRole === 'engineer') {
+    // Client rule: ONLY notify the client who created this ticket
     const custEmail = await getVerifiedNotificationEmail(params.customerId)
-    if (custEmail) recipients = [custEmail]
+    if (custEmail) recipients.push(custEmail)
+
+    // Staff rule: If assigned to a different engineer, notify ONLY that assigned engineer
+    if (params.assigneeId && params.assigneeId !== params.authorId) {
+      const engEmail = await getVerifiedNotificationEmail(params.assigneeId)
+      if (engEmail && !recipients.includes(engEmail)) {
+        recipients.push(engEmail)
+      }
+    }
   } else {
+    // Customer replied:
+    // - If ticket IS assigned: notify ONLY the assigned engineer (never broadcast to all)
+    // - If ticket is NOT assigned: notify all verified staff
     if (params.assigneeId) {
       const engEmail = await getVerifiedNotificationEmail(params.assigneeId)
-      if (engEmail) recipients = [engEmail]
-    }
-    if (recipients.length === 0) {
-      recipients = await getAllVerifiedEngineerEmails()
+      if (engEmail) recipients.push(engEmail)
+    } else {
+      const allStaff = await getAllVerifiedEngineerEmails()
+      recipients.push(...allStaff)
     }
   }
 
-  if (recipients.length === 0) return
+  const uniqueRecipients = [...new Set(recipients)]
+  if (uniqueRecipients.length === 0) return
   const email = buildTicketReplyEmail({
     ticketCode: params.ticketCode,
     ticketSubject: params.ticketSubject,
@@ -181,25 +243,46 @@ export async function notifyOnTicketReply(params: {
     replyBody: params.replyBody,
   })
   await Promise.allSettled(
-    recipients.map((to) => sendMail({ to, ...email }))
+    uniqueRecipients.map((to) => sendMail({ to, ...email }))
   )
 }
 
-export async function notifyCustomerOfStatusUpdate(params: {
+export async function notifyOnTicketStatusUpdate(params: {
   ticketCode: string
   ticketSubject: string
   customerId: string
-  updatedBy: string
+  assigneeId: string
+  updatedById: string
+  updatedByName: string
   changes: string[]
+  assigneeChanged: boolean
 }) {
   if (!isMailerConfigured() || params.changes.length === 0) return
+
+  const recipients: string[] = []
+
+  // 1. Client rule: ONLY notify the client who created this ticket
   const custEmail = await getVerifiedNotificationEmail(params.customerId)
-  if (!custEmail) return
+  if (custEmail) recipients.push(custEmail)
+
+  // 2. Staff rule: If ticket is assigned to another engineer (and not already receiving assignment email),
+  // notify ONLY that assigned engineer.
+  if (!params.assigneeChanged && params.assigneeId && params.assigneeId !== params.updatedById) {
+    const engEmail = await getVerifiedNotificationEmail(params.assigneeId)
+    if (engEmail && !recipients.includes(engEmail)) {
+      recipients.push(engEmail)
+    }
+  }
+
+  const uniqueRecipients = [...new Set(recipients)]
+  if (uniqueRecipients.length === 0) return
   const email = buildTicketStatusUpdateEmail({
     ticketCode: params.ticketCode,
     ticketSubject: params.ticketSubject,
-    updatedBy: params.updatedBy,
+    updatedBy: params.updatedByName,
     changes: params.changes,
   })
-  await sendMail({ to: custEmail, ...email }).catch(() => {})
+  await Promise.allSettled(
+    uniqueRecipients.map((to) => sendMail({ to, ...email }))
+  )
 }

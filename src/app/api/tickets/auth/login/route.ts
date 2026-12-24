@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
     // Verify user role matches the selected portal
     const user = await users.get({ userId: session.userId })
-    const { role, isAdmin } = extractRoleFromLabels(user.labels)
+    const { role, isSupervisor, isAdmin } = extractRoleFromLabels(user.labels)
 
     const allowedForPortal =
       (portal === 'engineer' && role === 'engineer') ||
@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
         name: user.name || user.email,
         email: user.email,
         role: role as UserRole,
+        isSupervisor,
         isAdmin,
         org: typeof prefs.org === 'string' ? prefs.org : '',
       },

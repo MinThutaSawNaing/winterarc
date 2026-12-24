@@ -9,8 +9,11 @@ export async function POST(request: NextRequest) {
   const isCronAuthorized = Boolean(cronSecret && providedSecret === cronSecret)
   if (!isCronAuthorized) {
     const user = await getSessionUser()
-    if (!user || user.role !== 'engineer') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    if (!user || (!user.isAdmin && !user.isSupervisor)) {
+      return NextResponse.json(
+        { error: 'Only Supervisors and Admins can run manual photo cleanup.' },
+        { status: 403 }
+      )
     }
   }
 

@@ -1,10 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import { useCallback, useRef, type PointerEvent as ReactPointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useReducedMotion } from 'framer-motion'
 import { Reveal, StaggerItem, StaggerReveal } from '@/components/Reveal'
 import type { Locale } from '@/lib/i18n'
+import { fetchPublicSiteMedia } from '@/lib/site-media'
 import './customer-showcase.css'
 
 const clients = [
@@ -64,6 +65,38 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
   const wallRef = useRef<HTMLDivElement>(null)
   const finePointer = useRef<boolean | null>(null)
   const reduceMotion = useReducedMotion()
+  const [logoList, setLogoList] = useState<
+    Array<{ id: string; name: string; src: string; width: number; height: number }>
+  >(() =>
+    clients.map((c) => ({
+      id: c.src,
+      name: c.name,
+      src: c.src,
+      width: c.width,
+      height: c.height,
+    }))
+  )
+
+  useEffect(() => {
+    let active = true
+    fetchPublicSiteMedia().then((data) => {
+      if (!active || !data || !Array.isArray(data.customerLogos)) return
+      if (data.customerLogos.length > 0) {
+        setLogoList(
+          data.customerLogos.map((item) => ({
+            id: item.id,
+            name: locale === 'my' ? item.titleMy || item.title : item.title,
+            src: item.imageUrl,
+            width: 400,
+            height: 400,
+          }))
+        )
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [locale])
 
   /**
    * Cursor magnetism. Every tile reads its own distance and angle to the
@@ -137,8 +170,8 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
         stagger={0.06}
         delayChildren={0.05}
       >
-        {clients.map((client, index) => (
-          <StaggerItem key={client.src}>
+        {logoList.map((client, index) => (
+          <StaggerItem key={client.id}>
             <div
               className="customer-logo-strip__item customer-logo-strip__tile panel-card"
               style={{ ['--tile-order' as string]: index }}
@@ -148,6 +181,7 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
                 alt={locale === 'my' ? `${client.name === 'Partner brand' ? 'Partner Brand' : client.name} Logo` : `${client.name} logo`}
                 width={client.width}
                 height={client.height}
+                unoptimized={client.src.startsWith('/api/')}
                 className="customer-logo-strip__image"
                 sizes="(max-width: 640px) 48vw, (max-width: 1280px) 25vw, 152px"
               />
@@ -158,7 +192,7 @@ export default function CustomerLogoStrip({ locale = 'en' }: { locale?: Locale }
         <StaggerItem>
           <div
             className="customer-logo-strip__more customer-logo-strip__tile panel-card-dark"
-            style={{ ['--tile-order' as string]: clients.length }}
+            style={{ ['--tile-order' as string]: logoList.length }}
           >
             <span className="customer-logo-strip__more-count">50+</span>
             <span className="customer-logo-strip__more-label">{locale === 'my' ? 'အခြား Client များ' : 'more clients'}</span>

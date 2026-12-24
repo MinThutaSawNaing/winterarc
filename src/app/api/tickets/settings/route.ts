@@ -21,8 +21,11 @@ export async function PATCH(request: NextRequest) {
   }
 
   const user = await getSessionUser()
-  if (!user || user.role !== 'engineer') {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (!user || (!user.isAdmin && !user.isSupervisor)) {
+    return NextResponse.json(
+      { error: 'Only Supervisors and Admins can change photo retention settings.' },
+      { status: 403 }
+    )
   }
 
   let body: Record<string, unknown>

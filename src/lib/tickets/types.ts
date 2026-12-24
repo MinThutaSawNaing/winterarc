@@ -17,6 +17,7 @@ export interface TicketUser {
   name: string
   email: string
   role: UserRole
+  isSupervisor: boolean
   isAdmin: boolean
   org: string
   notifyEmail?: string

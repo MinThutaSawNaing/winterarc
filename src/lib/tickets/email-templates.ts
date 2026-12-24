@@ -272,3 +272,99 @@ export function buildTicketStatusUpdateEmail({
 
   return { subject, html, text }
 }
+
+export function buildCustomerNewTicketEmail({
+  ticketCode,
+  subject: ticketSubject,
+  priority,
+  category,
+  customerName,
+}: {
+  ticketCode: string
+  subject: string
+  priority: string
+  category: string
+  customerName: string
+}) {
+  const portalUrl = getPortalUrl()
+  const subject = `[${ticketCode}] Ticket received: ${ticketSubject}`
+  const text = `Hello ${customerName},\n\nYour support ticket ${ticketCode} has been received.\nSubject: ${ticketSubject}\nPriority: ${priority.toUpperCase()}\nCategory: ${category}\n\nOur support team will review and respond shortly.\n\nView your ticket: ${portalUrl}`
+
+  const html = wrapEmailLayout({
+    eyebrow: `Ticket Confirmation · ${ticketCode}`,
+    heading: ticketSubject,
+    bodyHtml: `
+      <p style="margin:0 0 14px;">Hello ${escapeHtml(customerName)},</p>
+      <p style="margin:0 0 18px;">
+        Your support ticket has been created and logged with our engineering team. You will receive email updates whenever our team replies or updates the status of this ticket.
+      </p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;border:1px solid #D5E3EE;background-color:#F8FAFC;">
+        <tr>
+          <td style="padding:12px 16px;font-size:13px;">
+            <strong>Ticket ID:</strong> <span style="font-family:monospace;">${escapeHtml(ticketCode)}</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Priority:</strong> <span style="text-transform:uppercase;">${escapeHtml(priority)}</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Category:</strong> ${escapeHtml(category)}
+          </td>
+        </tr>
+      </table>
+    `,
+    ctaLabel: 'View Your Ticket',
+    ctaUrl: portalUrl,
+  })
+
+  return { subject, html, text }
+}
+
+export function buildTicketAssignedEmail({
+  ticketCode,
+  ticketSubject,
+  priority,
+  category,
+  customerName,
+  customerOrg,
+  assignedBy,
+}: {
+  ticketCode: string
+  ticketSubject: string
+  priority: string
+  category: string
+  customerName: string
+  customerOrg?: string
+  assignedBy: string
+}) {
+  const portalUrl = getPortalUrl()
+  const subject = `[${ticketCode}] Assigned to you: ${ticketSubject}`
+  const text = `Ticket ${ticketCode} (${ticketSubject}) has been assigned to you by ${assignedBy}.\nPriority: ${priority.toUpperCase()}\nCategory: ${category}\nCustomer: ${customerName}${customerOrg ? ` (${customerOrg})` : ''}\n\nOpen Support & Tickets: ${portalUrl}`
+
+  const html = wrapEmailLayout({
+    eyebrow: `Ticket Assigned · ${ticketCode}`,
+    heading: ticketSubject,
+    bodyHtml: `
+      <p style="margin:0 0 14px;font-size:14px;color:#52606D;">
+        <strong style="color:#0B1220;">${escapeHtml(assignedBy)}</strong> assigned this ticket to you. You will receive all future email notifications for this ticket.
+      </p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0;border:1px solid #D5E3EE;background-color:#F8FAFC;">
+        <tr>
+          <td style="padding:12px 16px;font-size:13px;border-bottom:1px solid #E2E8F0;">
+            <strong>Ticket ID:</strong> <span style="font-family:monospace;">${escapeHtml(ticketCode)}</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Priority:</strong> <span style="text-transform:uppercase;">${escapeHtml(priority)}</span>
+            &nbsp;&nbsp;|&nbsp;&nbsp;
+            <strong>Category:</strong> ${escapeHtml(category)}
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px 16px;font-size:13px;">
+            <strong>Customer:</strong> ${escapeHtml(customerName)}${customerOrg ? ` (${escapeHtml(customerOrg)})` : ''}
+          </td>
+        </tr>
+      </table>
+    `,
+    ctaLabel: 'Open Assigned Ticket',
+    ctaUrl: portalUrl,
+  })
+
+  return { subject, html, text }
+}

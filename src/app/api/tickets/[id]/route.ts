@@ -12,7 +12,10 @@ import {
   VALID_STATUSES,
 } from '@/lib/tickets/constants'
 import { bumpSyncState, getSyncState, mapMessageRow, mapTicketRow } from '@/lib/tickets/sync'
-import { notifyCustomerOfStatusUpdate } from '@/lib/tickets/mailer'
+import {
+  notifyOnTicketAssigned,
+  notifyOnTicketStatusUpdate,
+} from '@/lib/tickets/mailer'
 import type { TicketPriority, TicketStatus } from '@/lib/tickets/types'
 
 export async function GET(
@@ -138,11 +141,19 @@ export async function PATCH(
     }
   }
 
+  let assigneeChanged = false
   if (typeof body.assigneeId === 'string') {
     const nextAssigneeId = body.assigneeId.trim()
     const nextAssigneeName =
       typeof body.assigneeName === 'string' ? body.assigneeName.trim() : ''
     if (nextAssigneeId !== current.assigneeId) {
+      if (!user.isAdmin && !user.isSupervisor) {
+        return NextResponse.json(
+          { error: 'Only Supervisors and Admins can assign tickets to engineers.' },
+          { status: 403 }
+        )
+      }
+      assigneeChanged = true
       updates.assigneeId = nextAssigneeId
       updates.assigneeName = nextAssigneeId ? nextAssigneeName || 'Support Engineer' : ''
       changes.push(
@@ -194,12 +205,31 @@ export async function PATCH(
     changes,
   })
 
-  notifyCustomerOfStatusUpdate({
+  // 1. If newly assigned/reassigned to an engineer, alert ONLY that assigned engineer
+  if (assigneeChanged && ticket.assigneeId) {
+    notifyOnTicketAssigned({
+      ticketCode: ticket.ticketCode,
+      ticketSubject: ticket.subject,
+      priority: ticket.priority,
+      category: ticket.category,
+      customerName: ticket.customerName,
+      customerOrg: ticket.customerOrg,
+      assigneeId: ticket.assigneeId,
+      assignedById: user.id,
+      assignedByName: user.name,
+    }).catch(() => {})
+  }
+
+  // 2. Notify ONLY the client who created this ticket (+ assigned engineer on non-assignment updates)
+  notifyOnTicketStatusUpdate({
     ticketCode: ticket.ticketCode,
     ticketSubject: ticket.subject,
     customerId: ticket.customerId,
-    updatedBy: user.name,
+    assigneeId: ticket.assigneeId,
+    updatedById: user.id,
+    updatedByName: user.name,
     changes,
+    assigneeChanged,
   }).catch(() => {})
 
   return NextResponse.json({ ticket, syncVersion })

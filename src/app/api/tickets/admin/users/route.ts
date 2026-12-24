@@ -13,16 +13,17 @@ export async function GET() {
   const { users } = createAdminClient()
   const list = await users.list({ queries: [Query.limit(100)] })
 
-  // Non-admin engineers only receive engineer directory (for ticket assignment dropdown)
+  // Non-admin staff only receive engineer directory (for ticket assignment dropdown / filtering)
   const accounts = list.users
     .map((u) => {
-      const { role, isAdmin } = extractRoleFromLabels(u.labels)
+      const { role, isSupervisor, isAdmin } = extractRoleFromLabels(u.labels)
       const prefs = (u.prefs || {}) as Record<string, unknown>
       return {
         id: u.$id,
         name: u.name || u.email,
         email: user.isAdmin ? u.email : '',
         role: role || 'customer',
+        isSupervisor,
         isAdmin,
         org: typeof prefs.org === 'string' ? prefs.org : '',
         createdAt: u.$createdAt,
@@ -59,6 +60,7 @@ export async function POST(request: NextRequest) {
   const org = typeof body.org === 'string' ? body.org.trim().slice(0, 120) : ''
   const role = body.role === 'engineer' ? 'engineer' : 'customer'
   const grantAdmin = role === 'engineer' && Boolean(body.isAdmin)
+  const grantSupervisor = role === 'engineer' && !grantAdmin && Boolean(body.isSupervisor)
 
   if (name.length < 2 || name.length > 100) {
     return NextResponse.json({ error: 'Name must be 2-100 characters.' }, { status: 400 })
@@ -84,9 +86,11 @@ export async function POST(request: NextRequest) {
 
     const labels = grantAdmin
       ? ['engineer', 'admin']
-      : role === 'engineer'
-        ? ['engineer']
-        : ['customer']
+      : grantSupervisor
+        ? ['engineer', 'supervisor']
+        : role === 'engineer'
+          ? ['engineer']
+          : ['customer']
     await users.updateLabels({ userId: created.$id, labels })
     await users.updatePrefs({ userId: created.$id, prefs: { org, role } })
 
@@ -97,6 +101,7 @@ export async function POST(request: NextRequest) {
           name: created.name,
           email: created.email,
           role,
+          isSupervisor: grantSupervisor,
           isAdmin: grantAdmin,
           org,
           createdAt: created.$createdAt,

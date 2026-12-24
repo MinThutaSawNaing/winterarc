@@ -9,6 +9,7 @@ export const TABLES = {
   rateLimits: 'login_rate_limits',
   syncState: 'sync_state',
   notificationOtps: 'notification_otps',
+  siteMedia: 'site_media',
 } as const
 
 export const PHOTO_BUCKET_ID = 'ticket_photos'

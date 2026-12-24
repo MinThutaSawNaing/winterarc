@@ -42,17 +42,19 @@ export function verifySameOrigin(request: NextRequest): boolean {
 
 export function extractRoleFromLabels(labels: string[] = []): {
   role: UserRole | null
+  isSupervisor: boolean
   isAdmin: boolean
 } {
   const lower = labels.map((l) => l.toLowerCase())
   const isAdmin = lower.includes('admin')
-  if (lower.includes('engineer') || isAdmin) {
-    return { role: 'engineer', isAdmin }
+  const isSupervisor = lower.includes('supervisor')
+  if (lower.includes('engineer') || isSupervisor || isAdmin) {
+    return { role: 'engineer', isSupervisor, isAdmin }
   }
   if (lower.includes('customer') || lower.includes('partner')) {
-    return { role: 'customer', isAdmin: false }
+    return { role: 'customer', isSupervisor: false, isAdmin: false }
   }
-  return { role: null, isAdmin: false }
+  return { role: null, isSupervisor: false, isAdmin: false }
 }
 
 /**
@@ -66,7 +68,7 @@ export async function getSessionUser(): Promise<TicketUser | null> {
   try {
     const { account } = createSessionClient(sessionSecret)
     const user = await account.get()
-    const { role, isAdmin } = extractRoleFromLabels(user.labels)
+    const { role, isSupervisor, isAdmin } = extractRoleFromLabels(user.labels)
     if (!role) return null
     const prefs = (user.prefs || {}) as Record<string, unknown>
     return {
@@ -74,6 +76,7 @@ export async function getSessionUser(): Promise<TicketUser | null> {
       name: user.name || user.email,
       email: user.email,
       role,
+      isSupervisor,
       isAdmin,
       org: typeof prefs.org === 'string' ? prefs.org : '',
       notifyEmail: typeof prefs.notifyEmail === 'string' ? prefs.notifyEmail : '',

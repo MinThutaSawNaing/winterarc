@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Image from 'next/image'
 import { localizedPath, type Locale } from '@/lib/i18n'
+import { fetchPublicSiteMedia } from '@/lib/site-media'
 import './customer-showcase.css'
 
 const defaultCustomerSlides: Slide[] = [
@@ -93,6 +94,7 @@ export function ThreeDImageCarousel({
 
   const safeSlides = slides ?? (locale === 'my' ? burmeseCustomerSlides : defaultCustomerSlides)
   const totalSlides = safeSlides.length
+  const clampedActiveIndex = totalSlides > 0 ? activeIndex % totalSlides : 0
   const visibleCount = Math.min(itemCount, Math.max(totalSlides, 1))
 
   const goToNext = useCallback(() => {
@@ -187,7 +189,7 @@ export function ThreeDImageCarousel({
     >
       <div className="cascade-slider_slides">
         {safeSlides.map((slide, index) => {
-          const slideClass = getSlideClasses(index, activeIndex, totalSlides, visibleCount as 3 | 5)
+          const slideClass = getSlideClasses(index, clampedActiveIndex, totalSlides, visibleCount as 3 | 5)
           const isCenter = slideClass === 'now'
 
           return (
@@ -203,6 +205,7 @@ export function ThreeDImageCarousel({
                       src={slide.src}
                       alt={slide.alt || (locale === 'my' ? `ပုံ ${index + 1}` : `Slide ${index + 1}`)}
                       fill
+                      unoptimized={slide.src.startsWith('/api/')}
                       className="cascade-slider_image"
                       priority={isCenter}
                       loading={isCenter ? 'eager' : 'lazy'}
@@ -219,6 +222,7 @@ export function ThreeDImageCarousel({
                     src={slide.src}
                     alt={slide.alt || (locale === 'my' ? `ပုံ ${index + 1}` : `Slide ${index + 1}`)}
                     fill
+                    unoptimized={slide.src.startsWith('/api/')}
                     className="cascade-slider_image"
                     priority={isCenter}
                     loading={isCenter ? 'eager' : 'lazy'}
@@ -298,14 +302,43 @@ export default function CustomerHoverGallery({
   style,
   ...rest
 }: CustomerHoverGalleryProps) {
-  if ((slides ?? defaultCustomerSlides).length === 0) {
+  const [dynamicSlides, setDynamicSlides] = useState<Slide[] | undefined>(undefined)
+
+  useEffect(() => {
+    if (slides) return
+    let active = true
+    fetchPublicSiteMedia().then((data) => {
+      if (!active || !data || !Array.isArray(data.customerPhotos)) return
+      if (data.customerPhotos.length > 0) {
+        setDynamicSlides(
+          data.customerPhotos.map((item) => ({
+            id: item.id,
+            src: item.imageUrl,
+            alt:
+              locale === 'my'
+                ? item.captionMy || item.titleMy || item.title
+                : item.caption || item.title,
+            title: locale === 'my' ? item.titleMy || item.title : item.title,
+            caption: locale === 'my' ? item.captionMy || item.caption : item.caption,
+          }))
+        )
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [slides, locale])
+
+  const resolvedSlides = slides ?? dynamicSlides
+
+  if ((resolvedSlides ?? defaultCustomerSlides).length === 0) {
     return null
   }
 
   return (
     <ThreeDImageCarousel
       locale={locale}
-      slides={slides}
+      slides={resolvedSlides}
       itemCount={itemCount}
       className={className}
       style={style}

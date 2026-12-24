@@ -10,7 +10,7 @@ import {
   VALID_STATUSES,
 } from '@/lib/tickets/constants'
 import { bumpSyncState, getSyncState, mapTicketRow } from '@/lib/tickets/sync'
-import { notifyEngineersOfNewTicket } from '@/lib/tickets/mailer'
+import { notifyOnNewTicket } from '@/lib/tickets/mailer'
 import type {
   AttachmentMeta,
   TicketCategory,
@@ -81,8 +81,13 @@ export async function GET(request: NextRequest) {
       return false
     }
     if (user.role === 'engineer') {
-      if (assigneeFilter === 'unassigned' && t.assigneeId) return false
-      if (assigneeFilter === 'mine' && t.assigneeId !== user.id) return false
+      if (assigneeFilter === 'unassigned') {
+        if (t.assigneeId) return false
+      } else if (assigneeFilter === 'mine') {
+        if (t.assigneeId !== user.id) return false
+      } else if (assigneeFilter && assigneeFilter !== 'all') {
+        if (t.assigneeId !== assigneeFilter) return false
+      }
     }
     if (search) {
       const hay = `${t.ticketCode} ${t.subject} ${t.customerName} ${t.customerOrg} ${t.customerEmail}`.toLowerCase()
@@ -209,12 +214,15 @@ export async function POST(request: NextRequest) {
     customerName: ticket.customerName,
   })
 
-  // Send email notifications to verified Support Engineers (non-blocking)
-  notifyEngineersOfNewTicket({
+  // Send smart email alerts:
+  // - All verified staff (since new ticket is unassigned)
+  // - Only the client who created this ticket
+  notifyOnNewTicket({
     ticketCode: ticket.ticketCode,
     subject: ticket.subject,
     priority: ticket.priority,
     category: ticket.category,
+    customerId: ticket.customerId,
     customerName: ticket.customerName,
     customerOrg: ticket.customerOrg,
     description: ticket.description,

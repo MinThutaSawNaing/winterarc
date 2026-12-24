@@ -36,16 +36,20 @@ import {
 } from './TicketBadges'
 import ChangePasswordModal from './ChangePasswordModal'
 import NotificationEmailModal from './NotificationEmailModal'
+import WebsiteMediaModal from './WebsiteMediaModal'
 
 interface AccountItem {
   id: string
   name: string
   email: string
   role: UserRole
+  isSupervisor?: boolean
   isAdmin?: boolean
   org: string
   createdAt: string
 }
+
+type AccountTier = 'customer' | 'engineer' | 'supervisor' | 'admin'
 
 const EMPTY_STATS: TicketStats = {
   total: 0,
@@ -110,6 +114,7 @@ export default function EngineerPortal({
   const [notifyEnabled, setNotifyEnabled] = useState(Boolean(user.notifyEnabled))
   const [notifyEmail, setNotifyEmail] = useState(user.notifyEmail || '')
   const [accountsModalOpen, setAccountsModalOpen] = useState(false)
+  const [mediaModalOpen, setMediaModalOpen] = useState(false)
   const [resetUserId, setResetUserId] = useState<string | null>(null)
   const [resetPasswordVal, setResetPasswordVal] = useState('')
   const [showResetPassword, setShowResetPassword] = useState(false)
@@ -120,13 +125,14 @@ export default function EngineerPortal({
   const [newAccEmail, setNewAccEmail] = useState('')
   const [newAccPassword, setNewAccPassword] = useState('')
   const [newAccOrg, setNewAccOrg] = useState('')
-  const [newAccRole, setNewAccRole] = useState<UserRole>('customer')
-  const [newAccIsAdmin, setNewAccIsAdmin] = useState(false)
+  const [newAccTier, setNewAccTier] = useState<AccountTier>('customer')
   const [showNewAccPassword, setShowNewAccPassword] = useState(false)
   const [creatingAcc, setCreatingAcc] = useState(false)
   const [accError, setAccError] = useState('')
   const [accSuccess, setAccSuccess] = useState('')
 
+  const canAssign = Boolean(user.isAdmin || user.isSupervisor)
+  const canManageCleanup = Boolean(user.isAdmin || user.isSupervisor)
   const engineers = accounts.filter((a) => a.role === 'engineer')
 
   const fetchAccounts = useCallback(async () => {
@@ -409,8 +415,9 @@ export default function EngineerPortal({
           email: newAccEmail,
           password: newAccPassword,
           org: newAccOrg,
-          role: newAccRole,
-          isAdmin: newAccRole === 'engineer' && newAccIsAdmin,
+          role: newAccTier === 'customer' ? 'customer' : 'engineer',
+          isSupervisor: newAccTier === 'supervisor',
+          isAdmin: newAccTier === 'admin',
         }),
       })
       const data = await res.json()
@@ -424,7 +431,7 @@ export default function EngineerPortal({
       setNewAccEmail('')
       setNewAccPassword('')
       setNewAccOrg('')
-      setNewAccIsAdmin(false)
+      setNewAccTier('customer')
       setShowNewAccPassword(false)
       await fetchAccounts()
     } catch {
@@ -456,11 +463,15 @@ export default function EngineerPortal({
               </span>
               <span className="text-[#334155]">|</span>
               <span className="text-xs text-[#CBD5E1]">Support Engineers</span>
-              {user.isAdmin && (
+              {user.isAdmin ? (
                 <span className="border border-[#38BDF8]/60 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#67E8F9]">
                   Admin
                 </span>
-              )}
+              ) : user.isSupervisor ? (
+                <span className="border border-[#67E8F9]/60 bg-[#132238] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#67E8F9]">
+                  Supervisor
+                </span>
+              ) : null}
             </div>
             <h1 className="text-base font-bold leading-tight text-white">
               {user.name}
@@ -508,44 +519,57 @@ export default function EngineerPortal({
             <span className="text-xs text-[#67E8F9]">{actionMsg}</span>
           )}
 
-          {/* Dynamic Photo Retention Selector (3d / 7d / 14d / 1m) */}
-          <div className="flex items-center gap-1.5 border border-[#1E293B] bg-[#111C30] px-2 py-1 text-xs">
-            <label htmlFor="photo-retention-select" className="text-[11px] text-[#94A3B8]">
-              Photo Cleanup:
-            </label>
-            <select
-              id="photo-retention-select"
-              disabled={savingRetention}
-              value={retentionDays}
-              onChange={(e) =>
-                handleRetentionChange(Number(e.target.value) as PhotoRetentionDays)
-              }
-              className="bg-[#111C30] font-mono text-xs font-semibold text-[#67E8F9] focus:outline-none"
-            >
-              {VALID_RETENTION_DAYS.map((d) => (
-                <option key={d} value={d}>
-                  {RETENTION_LABELS[d][locale]}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Dynamic Photo Retention Selector (3d / 7d / 14d / 1m) — Supervisor & Admin */}
+          {canManageCleanup && (
+            <>
+              <div className="flex items-center gap-1.5 border border-[#1E293B] bg-[#111C30] px-2 py-1 text-xs">
+                <label htmlFor="photo-retention-select" className="text-[11px] text-[#94A3B8]">
+                  Photo Cleanup:
+                </label>
+                <select
+                  id="photo-retention-select"
+                  disabled={savingRetention}
+                  value={retentionDays}
+                  onChange={(e) =>
+                    handleRetentionChange(Number(e.target.value) as PhotoRetentionDays)
+                  }
+                  className="bg-[#111C30] font-mono text-xs font-semibold text-[#67E8F9] focus:outline-none"
+                >
+                  {VALID_RETENTION_DAYS.map((d) => (
+                    <option key={d} value={d}>
+                      {RETENTION_LABELS[d][locale]}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <button
-            type="button"
-            onClick={handleRunCleanup}
-            className="border border-[#1E293B] bg-[#111C30] px-2.5 py-1 text-xs text-[#E2E8F0] hover:border-[#38BDF8]/60"
-          >
-            Run Cleanup
-          </button>
+              <button
+                type="button"
+                onClick={handleRunCleanup}
+                className="border border-[#1E293B] bg-[#111C30] px-2.5 py-1 text-xs text-[#E2E8F0] hover:border-[#38BDF8]/60"
+              >
+                Run Cleanup
+              </button>
+            </>
+          )}
 
           {user.isAdmin && (
-            <button
-              type="button"
-              onClick={() => setAccountsModalOpen(true)}
-              className="bg-[#38BDF8] px-3 py-1 text-xs font-bold text-[#0B1220] hover:bg-[#67E8F9]"
-            >
-              Accounts
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => setMediaModalOpen(true)}
+                className="border border-[#38BDF8]/60 bg-[#132238] px-2.5 py-1 text-xs font-semibold text-[#67E8F9] hover:border-[#67E8F9]"
+              >
+                Website Media
+              </button>
+              <button
+                type="button"
+                onClick={() => setAccountsModalOpen(true)}
+                className="bg-[#38BDF8] px-3 py-1 text-xs font-bold text-[#0B1220] hover:bg-[#67E8F9]"
+              >
+                Accounts
+              </button>
+            </>
           )}
 
           <span className="inline-flex items-center gap-1.5 px-1 text-xs text-[#CBD5E1]">
@@ -627,6 +651,16 @@ export default function EngineerPortal({
           <option value="all">All Assignees</option>
           <option value="mine">Assigned to Me</option>
           <option value="unassigned">Unassigned ({stats.unassigned})</option>
+          {canAssign && engineers.length > 0 && (
+            <optgroup label="By Engineer">
+              {engineers.map((eng) => (
+                <option key={eng.id} value={eng.id}>
+                  {eng.name}
+                  {eng.isAdmin ? ' (Admin)' : eng.isSupervisor ? ' (Supervisor)' : ''}
+                </option>
+              ))}
+            </optgroup>
+          )}
         </select>
         {(statusFilter !== 'all' ||
           priorityFilter !== 'all' ||
@@ -787,24 +821,33 @@ export default function EngineerPortal({
                       ))}
                     </select>
 
-                    <select
-                      aria-label="Assigned engineer"
-                      disabled={updatingTicket}
-                      value={selectedTicket.assigneeId}
-                      onChange={(e) => {
-                        const id = e.target.value
-                        const eng = engineers.find((x) => x.id === id)
-                        patchTicket({ assigneeId: id, assigneeName: eng ? eng.name : '' })
-                      }}
-                      className="border border-[#CBD5E1] bg-white px-2 py-1 text-xs text-[#111827]"
-                    >
-                      <option value="">Unassigned</option>
-                      {engineers.map((eng) => (
-                        <option key={eng.id} value={eng.id}>
-                          {eng.name}
-                        </option>
-                      ))}
-                    </select>
+                    {canAssign ? (
+                      <select
+                        aria-label="Assigned engineer"
+                        disabled={updatingTicket}
+                        value={selectedTicket.assigneeId}
+                        onChange={(e) => {
+                          const id = e.target.value
+                          const eng = engineers.find((x) => x.id === id)
+                          patchTicket({ assigneeId: id, assigneeName: eng ? eng.name : '' })
+                        }}
+                        className="border border-[#38BDF8] bg-[#F0F9FF] px-2 py-1 text-xs font-semibold text-[#0B1220]"
+                      >
+                        <option value="">Unassigned</option>
+                        {engineers.map((eng) => (
+                          <option key={eng.id} value={eng.id}>
+                            {eng.name}
+                            {eng.isAdmin ? ' (Admin)' : eng.isSupervisor ? ' (Supervisor)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span className="border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs text-[#52606D]">
+                        {selectedTicket.assigneeName
+                          ? `Assigned: ${selectedTicket.assigneeName}`
+                          : 'Unassigned'}
+                      </span>
+                    )}
 
                     {selectedTicket.status !== 'done' && (
                       <button
@@ -1160,42 +1203,34 @@ export default function EngineerPortal({
                 />
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 sm:col-span-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNewAccRole('customer')
-                      setNewAccIsAdmin(false)
-                    }}
-                    className={`border px-3 py-1 text-xs font-semibold ${
-                      newAccRole === 'customer'
-                        ? 'border-[#1D4ED8] bg-[#EFF6FF] text-[#1D4ED8]'
-                        : 'border-[#CBD5E1] bg-white text-[#52606D]'
-                    }`}
-                  >
-                    Customers &amp; Partners
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setNewAccRole('engineer')}
-                    className={`border px-3 py-1 text-xs font-semibold ${
-                      newAccRole === 'engineer'
-                        ? 'border-[#111827] bg-[#111827] text-white'
-                        : 'border-[#CBD5E1] bg-white text-[#52606D]'
-                    }`}
-                  >
-                    Support Engineer
-                  </button>
-                  {newAccRole === 'engineer' && (
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 border border-[#CA8A04]/40 bg-[#FEFCE8] px-2.5 py-1 text-xs font-semibold text-[#854D0E]">
-                      <input
-                        type="checkbox"
-                        checked={newAccIsAdmin}
-                        onChange={(e) => setNewAccIsAdmin(e.target.checked)}
-                      />
-                      Admin
-                    </label>
-                  )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(
+                    [
+                      { key: 'customer', label: 'Customer & Partner' },
+                      { key: 'engineer', label: 'Support Engineer' },
+                      { key: 'supervisor', label: 'Supervisor' },
+                      { key: 'admin', label: 'Admin' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      onClick={() => setNewAccTier(opt.key)}
+                      className={`border px-2.5 py-1 text-xs font-semibold ${
+                        newAccTier === opt.key
+                          ? opt.key === 'customer'
+                            ? 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]'
+                            : opt.key === 'supervisor'
+                              ? 'border-[#0284C7] bg-[#0284C7] text-white'
+                              : opt.key === 'admin'
+                                ? 'border-[#CA8A04] bg-[#FEFCE8] text-[#854D0E]'
+                                : 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                          : 'border-[#CBD5E1] bg-white text-[#52606D]'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
                 <button
                   type="submit"
@@ -1232,16 +1267,20 @@ export default function EngineerPortal({
                             className={`border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] ${
                               acc.isAdmin
                                 ? 'border-[#CA8A04]/50 bg-[#FEFCE8] text-[#854D0E]'
-                                : acc.role === 'engineer'
-                                  ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
-                                  : 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]'
+                                : acc.isSupervisor
+                                  ? 'border-[#0284C7] bg-[#E0F2FE] text-[#0369A1]'
+                                  : acc.role === 'engineer'
+                                    ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                                    : 'border-[#38BDF8] bg-[#F0F9FF] text-[#0B1220]'
                             }`}
                           >
                             {acc.isAdmin
                               ? 'Admin'
-                              : acc.role === 'engineer'
-                                ? 'Support Engineer'
-                                : 'Customer & Partner'}
+                              : acc.isSupervisor
+                                ? 'Supervisor'
+                                : acc.role === 'engineer'
+                                  ? 'Support Engineer'
+                                  : 'Customer & Partner'}
                           </span>
                           <button
                             type="button"
@@ -1329,6 +1368,12 @@ export default function EngineerPortal({
           setNotifyEnabled(en)
         }}
       />
+      {user.isAdmin && (
+        <WebsiteMediaModal
+          open={mediaModalOpen}
+          onClose={() => setMediaModalOpen(false)}
+        />
+      )}
     </main>
   )
 }

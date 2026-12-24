@@ -125,10 +125,6 @@ export async function POST(
   }
   if (user.role === 'engineer' && !isInternal && ticket.status === 'open') {
     ticketUpdates.status = 'in_progress'
-    if (!ticket.assigneeId) {
-      ticketUpdates.assigneeId = user.id
-      ticketUpdates.assigneeName = user.name
-    }
   }
 
   await tablesDB.updateRow({

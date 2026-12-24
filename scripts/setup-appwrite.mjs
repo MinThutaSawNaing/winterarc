@@ -184,6 +184,32 @@ async function main() {
     tablesDB.createIntegerColumn(DB_ID, 'sync_state', 'photoRetentionDays', false, 1, 365, 3)
   )
 
+  // --- site_media (Dynamic Customer Photos & Logos) ---
+  await ignoreAlreadyExists('table:site_media', () =>
+    tablesDB.createTable({ databaseId: DB_ID, tableId: 'site_media', name: 'Website Media' })
+  )
+  const mediaStrCols = [
+    ['section', 40, true, undefined],
+    ['title', 160, true, undefined],
+    ['titleMy', 160, false, ''],
+    ['caption', 240, false, ''],
+    ['captionMy', 240, false, ''],
+    ['fileId', 64, false, ''],
+    ['imageUrl', 500, true, undefined],
+    ['createdAt', 40, true, undefined],
+  ]
+  for (const [key, size, required, xdefault] of mediaStrCols) {
+    await ignoreAlreadyExists(`site_media.${key}`, () =>
+      tablesDB.createStringColumn(DB_ID, 'site_media', key, size, required, xdefault)
+    )
+  }
+  await ignoreAlreadyExists('site_media.sortOrder', () =>
+    tablesDB.createIntegerColumn(DB_ID, 'site_media', 'sortOrder', false, 0, 10000, 0)
+  )
+  await ignoreAlreadyExists('site_media.active', () =>
+    tablesDB.createBooleanColumn(DB_ID, 'site_media', 'active', false, true)
+  )
+
   console.log('3. Waiting for columns to become available...')
   await Promise.all([
     waitForColumns('tickets', ['ticketCode', 'customerId', 'status', 'priority', 'assigneeId', 'lastMessageAt']),
@@ -191,6 +217,7 @@ async function main() {
     waitForColumns('ticket_attachments', ['fileId', 'expiresAt', 'deleted', 'ticketId']),
     waitForColumns('login_rate_limits', ['keyHash']),
     waitForColumns('sync_state', ['version', 'lastEventAt']),
+    waitForColumns('site_media', ['section', 'title', 'imageUrl', 'sortOrder', 'active']),
   ])
 
   console.log('4. Creating indexes...')
@@ -221,6 +248,9 @@ async function main() {
   await ignoreAlreadyExists('idx_ratelimit_key', () =>
     tablesDB.createIndex(DB_ID, 'login_rate_limits', 'idx_ratelimit_key', 'unique', ['keyHash'])
   )
+  await ignoreAlreadyExists('idx_site_media_section', () =>
+    tablesDB.createIndex(DB_ID, 'site_media', 'idx_site_media_section', 'key', ['section', 'sortOrder'])
+  )
 
   console.log('5. Creating sync_state singleton row...')
   await ignoreAlreadyExists('sync_state:global', () =>
@@ -238,17 +268,99 @@ async function main() {
   )
 
   console.log('6. Ensuring photo storage bucket...')
-  await ignoreAlreadyExists(`bucket:${BUCKET_ID}`, () =>
-    storage.createBucket(
+  try {
+    await storage.getBucket({ bucketId: BUCKET_ID })
+    console.log(`  [exists]  bucket:${BUCKET_ID}`)
+  } catch {
+    await storage.createBucket(
       BUCKET_ID,
-      'Ticket Photos (3-day retention)',
+      'Ticket & Website Photos',
       [],
       false,
       true,
       5 * 1024 * 1024,
       ['jpg', 'jpeg', 'png', 'webp', 'gif']
     )
-  )
+    console.log(`  [created] bucket:${BUCKET_ID}`)
+  }
+
+  console.log('6b. Seeding existing customer photos & logos into site_media (if empty)...')
+  const existingMedia = await tablesDB.listRows({ databaseId: DB_ID, tableId: 'site_media' })
+  if (existingMedia.total === 0) {
+    const nowIso = new Date().toISOString()
+    const seedItems = [
+      // Customer Photos (Hero 3D Carousel)
+      {
+        section: 'customer_photo',
+        title: 'My Dentist',
+        titleMy: 'My Dentist',
+        caption: 'Premium Dental Center',
+        captionMy: 'Premium Dental Center',
+        imageUrl: '/images/customers/my-dentist-partnership.png',
+        sortOrder: 0,
+      },
+      {
+        section: 'customer_photo',
+        title: 'Client Success',
+        titleMy: 'Client အောင်မြင်မှု',
+        caption: 'Trusted delivery partnership',
+        captionMy: 'ယုံကြည်စိတ်ချရတဲ့ မိတ်ဖက်ပူးပေါင်းမှု',
+        imageUrl: '/images/customers/client-handshake.png',
+        sortOrder: 1,
+      },
+      {
+        section: 'customer_photo',
+        title: 'Unity Fitness',
+        titleMy: 'Unity Fitness',
+        caption: 'Certificate of delivery',
+        captionMy: 'ပရောဂျက်ပြီးစီးမှု အသိအမှတ်ပြုလက်မှတ်',
+        imageUrl: '/images/customers/unity-fitness-certificate.png',
+        sortOrder: 2,
+      },
+      {
+        section: 'customer_photo',
+        title: 'Leox Group',
+        titleMy: 'Leox Group',
+        caption: 'Partnership handshake',
+        captionMy: 'မိတ်ဖက်ပူးပေါင်းမှု လက်ဆွဲနှုတ်ဆက်ခြင်း',
+        imageUrl: '/images/customers/leox-group-partnership.jpg',
+        sortOrder: 3,
+      },
+      {
+        section: 'customer_photo',
+        title: 'ACT Dental Center',
+        titleMy: 'ACT Dental Center',
+        caption: 'Clinic partnership visit',
+        captionMy: 'မိတ်ဖက်ဆေးခန်းသို့ သွားရောက်တွေ့ဆုံခြင်း',
+        imageUrl: '/images/customers/act-dental-center-visit.jpg',
+        sortOrder: 4,
+      },
+      // Customer Logos (Trusted By Strip)
+      { section: 'customer_logo', title: 'My Dentist', titleMy: 'My Dentist', caption: '', captionMy: '', imageUrl: '/images/clients/1777363222508040.png', sortOrder: 0 },
+      { section: 'customer_logo', title: 'Partner Brand', titleMy: 'Partner Brand', caption: '', captionMy: '', imageUrl: '/images/clients/1777363339466601.png', sortOrder: 1 },
+      { section: 'customer_logo', title: 'Flex', titleMy: 'Flex', caption: '', captionMy: '', imageUrl: '/images/clients/Flex.png', sortOrder: 2 },
+      { section: 'customer_logo', title: 'NCC', titleMy: 'NCC', caption: '', captionMy: '', imageUrl: '/images/clients/NCC.jpg', sortOrder: 3 },
+      { section: 'customer_logo', title: 'Unity Fitness', titleMy: 'Unity Fitness', caption: '', captionMy: '', imageUrl: '/images/clients/Unity.jpg', sortOrder: 4 },
+      { section: 'customer_logo', title: 'Leox Group', titleMy: 'Leox Group', caption: '', captionMy: '', imageUrl: '/images/clients/leox-group.png', sortOrder: 5 },
+      { section: 'customer_logo', title: 'K&K Dental Care', titleMy: 'K&K Dental Care', caption: '', captionMy: '', imageUrl: '/images/clients/kk-dental-care.png', sortOrder: 6 },
+    ]
+    for (const item of seedItems) {
+      await tablesDB.createRow({
+        databaseId: DB_ID,
+        tableId: 'site_media',
+        rowId: ID.unique(),
+        data: {
+          ...item,
+          fileId: '',
+          active: true,
+          createdAt: nowIso,
+        },
+      })
+    }
+    console.log(`  [seeded]  ${seedItems.length} existing customer photos & logos.`)
+  } else {
+    console.log(`  [skip]    site_media already has ${existingMedia.total} item(s).`)
+  }
 
   console.log('7. Seeding initial engineer & customer accounts (if none exist)...')
   const existingUsers = await users.list()
