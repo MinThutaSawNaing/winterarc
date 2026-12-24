@@ -45,7 +45,7 @@ export const EVENT_BANNER_PRESETS = [
     label: 'Merry Christmas',
     name: 'Merry Christmas',
     text: '🎄 MERRY CHRISTMAS FROM WINTER ARC MYANMAR! 🎅 WISHING YOU JOY, PEACE & HAPPY HOLIDAYS! ❄️🎁',
-    bgColor: '#7F1D1D',
+    bgColor: '#7F1D1D,#B91C1C,#14532D',
     textColor: '#FDE047',
     pixelFont: 'press_start' as PixelFontKey,
     speedSeconds: 22,
@@ -54,7 +54,7 @@ export const EVENT_BANNER_PRESETS = [
     label: 'Happy New Year',
     name: 'Happy New Year',
     text: '🎆 HAPPY NEW YEAR! 🎉 BUILD SOMETHING EXTRAORDINARY WITH WINTER ARC MYANMAR THIS YEAR! ✨🚀',
-    bgColor: '#0B1220',
+    bgColor: '#0B1220,#1D4ED8,#0E7490',
     textColor: '#67E8F9',
     pixelFont: 'press_start' as PixelFontKey,
     speedSeconds: 20,
@@ -63,8 +63,8 @@ export const EVENT_BANNER_PRESETS = [
     label: 'Thingyan Festival',
     name: 'Thingyan Festival',
     text: '💧 HAPPY THINGYAN WATER FESTIVAL! 🌼 WISHING ALL OUR PARTNERS & CLIENTS A BLESSED NEW YEAR! ✨',
-    bgColor: '#1E3A8A',
-    textColor: '#FACC15',
+    bgColor: '#1E3A8A,#0284C7,#0F766E',
+    textColor: '#FDE047',
     pixelFont: 'silkscreen' as PixelFontKey,
     speedSeconds: 22,
   },
@@ -72,8 +72,8 @@ export const EVENT_BANNER_PRESETS = [
     label: 'Thadingyut',
     name: 'Thadingyut Festival',
     text: '🏮 HAPPY THADINGYUT FESTIVAL OF LIGHTS! ✨ WARM WISHES FROM WINTER ARC MYANMAR 🎇',
-    bgColor: '#3B0764',
-    textColor: '#FDE68A',
+    bgColor: '#3B0764,#9A3412,#B45309',
+    textColor: '#FEF08A',
     pixelFont: 'silkscreen' as PixelFontKey,
     speedSeconds: 22,
   },
@@ -100,6 +100,36 @@ export function sanitizeHexColor(value: unknown, fallback: string): string {
   if (typeof value !== 'string') return fallback
   const trimmed = value.trim()
   return /^#[0-9a-fA-F]{6}$/.test(trimmed) ? trimmed.toUpperCase() : fallback
+}
+
+/**
+ * Accepts 1 solid hex color ("#0B1220") or 2-3 comma-separated hex colors
+ * for linear gradients ("#7F1D1D,#B91C1C,#14532D", max 23 chars).
+ */
+export function sanitizeBgSpec(value: unknown, fallback = '#0B1220'): string {
+  if (typeof value !== 'string') return fallback
+  const parts = value
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => /^#[0-9a-fA-F]{6}$/.test(p))
+    .slice(0, 3)
+    .map((p) => p.toUpperCase())
+  if (parts.length === 0) return fallback
+  return parts.join(',')
+}
+
+export function parseBgColors(bgSpec: string): string[] {
+  const clean = sanitizeBgSpec(bgSpec, '#0B1220')
+  return clean.split(',')
+}
+
+export function buildBannerBackground(bgSpec: string): string {
+  const colors = parseBgColors(bgSpec)
+  if (colors.length === 1) return colors[0]
+  if (colors.length === 2) {
+    return `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 100%)`
+  }
+  return `linear-gradient(90deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`
 }
 
 export function sanitizePixelFont(value: unknown): PixelFontKey {
@@ -130,7 +160,7 @@ export function mapEventBannerRow(row: Record<string, unknown>): EventBannerItem
     name: String(row.name || ''),
     text: String(row.text || ''),
     textMy: String(row.textMy || ''),
-    bgColor: sanitizeHexColor(row.bgColor, '#0B1220'),
+    bgColor: sanitizeBgSpec(row.bgColor, '#0B1220'),
     textColor: sanitizeHexColor(row.textColor, '#67E8F9'),
     pixelFont: sanitizePixelFont(row.pixelFont),
     speedSeconds: Math.max(5, Math.min(60, Number(row.speedSeconds || 22))),

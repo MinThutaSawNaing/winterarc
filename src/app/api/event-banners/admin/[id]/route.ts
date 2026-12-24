@@ -12,6 +12,7 @@ import {
 } from '@/lib/tickets/constants'
 import {
   mapEventBannerRow,
+  sanitizeBgSpec,
   sanitizeHexColor,
   sanitizeLinkUrl,
   sanitizePixelFont,
@@ -67,7 +68,7 @@ export async function PATCH(
     if (typeof name === 'string' && name.trim()) updates.name = name.trim().slice(0, 120)
     if (typeof text === 'string' && text.trim()) updates.text = text.trim().slice(0, 500)
     if (typeof textMy === 'string') updates.textMy = textMy.trim().slice(0, 500)
-    if (typeof bgColor === 'string') updates.bgColor = sanitizeHexColor(bgColor, '#0B1220')
+    if (typeof bgColor === 'string') updates.bgColor = sanitizeBgSpec(bgColor, '#0B1220')
     if (typeof textColor === 'string') updates.textColor = sanitizeHexColor(textColor, '#67E8F9')
     if (typeof pixelFont === 'string') updates.pixelFont = sanitizePixelFont(pixelFont)
     if (typeof speedSeconds === 'string' && speedSeconds) {
@@ -126,7 +127,7 @@ export async function PATCH(
       updates.textMy = body.textMy.trim().slice(0, 500)
     }
     if (typeof body.bgColor === 'string') {
-      updates.bgColor = sanitizeHexColor(body.bgColor, '#0B1220')
+      updates.bgColor = sanitizeBgSpec(body.bgColor, '#0B1220')
     }
     if (typeof body.textColor === 'string') {
       updates.textColor = sanitizeHexColor(body.textColor, '#67E8F9')

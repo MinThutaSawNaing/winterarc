@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { localizedPath, type Locale } from '@/lib/i18n'
 import {
+  buildBannerBackground,
   PIXEL_FONT_OPTIONS,
   type EventBannerItem,
   type PixelFontKey,
@@ -39,7 +40,7 @@ export function RollingBannerStrip({
     <div
       className={`wa-event-banner ${compact ? 'py-1.5' : 'py-2'}`}
       style={{
-        backgroundColor: bgColor,
+        background: buildBannerBackground(bgColor),
         color: textColor,
         ['--wa-banner-speed' as string]: `${Math.max(5, Math.min(60, speedSeconds))}s`,
       }}

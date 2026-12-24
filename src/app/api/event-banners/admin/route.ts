@@ -12,6 +12,7 @@ import {
 } from '@/lib/tickets/constants'
 import {
   mapEventBannerRow,
+  sanitizeBgSpec,
   sanitizeHexColor,
   sanitizeLinkUrl,
   sanitizePixelFont,
@@ -62,7 +63,7 @@ export async function POST(request: NextRequest) {
   const name = String(formData.get('name') || '').trim().slice(0, 120)
   const text = String(formData.get('text') || '').trim().slice(0, 500)
   const textMy = String(formData.get('textMy') || '').trim().slice(0, 500)
-  const bgColor = sanitizeHexColor(formData.get('bgColor'), '#0B1220')
+  const bgColor = sanitizeBgSpec(formData.get('bgColor'), '#0B1220')
   const textColor = sanitizeHexColor(formData.get('textColor'), '#67E8F9')
   const pixelFont = sanitizePixelFont(formData.get('pixelFont'))
   const speedSeconds = Math.max(

@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { RollingBannerStrip } from '@/components/EventBanner'
 import {
+  buildBannerBackground,
   EVENT_BANNER_PRESETS,
+  parseBgColors,
   PIXEL_FONT_OPTIONS,
   QUICK_BANNER_EMOJIS,
   type EventBannerItem,
@@ -28,7 +30,10 @@ export default function EventBannerManagerTab({
   const [name, setName] = useState('')
   const [text, setText] = useState('')
   const [textMy, setTextMy] = useState('')
-  const [bgColor, setBgColor] = useState('#0B1220')
+  const [useGradient, setUseGradient] = useState(true)
+  const [bgColor1, setBgColor1] = useState('#0B1220')
+  const [bgColor2, setBgColor2] = useState('#1D4ED8')
+  const [bgColor3, setBgColor3] = useState('#0E7490')
   const [textColor, setTextColor] = useState('#67E8F9')
   const [pixelFont, setPixelFont] = useState<PixelFontKey>('press_start')
   const [speedSeconds, setSpeedSeconds] = useState(22)
@@ -38,6 +43,10 @@ export default function EventBannerManagerTab({
   const [iconPreviewUrl, setIconPreviewUrl] = useState<string>('')
   const [existingIconUrl, setExistingIconUrl] = useState<string>('')
   const [removeIcon, setRemoveIcon] = useState(false)
+
+  const composedBgColor = useGradient
+    ? `${bgColor1},${bgColor2},${bgColor3}`
+    : bgColor1
 
   const fetchBanners = useCallback(async () => {
     setLoading(true)
@@ -71,12 +80,28 @@ export default function EventBannerManagerTab({
     }
   }, [iconPreviewUrl])
 
+  const applyBgSpec = (spec: string) => {
+    const parts = parseBgColors(spec)
+    if (parts.length >= 2) {
+      setUseGradient(true)
+      setBgColor1(parts[0])
+      setBgColor2(parts[1])
+      setBgColor3(parts[2] || parts[1])
+    } else {
+      setUseGradient(false)
+      setBgColor1(parts[0] || '#0B1220')
+    }
+  }
+
   const resetForm = () => {
     setEditingBannerId(null)
     setName('')
     setText('')
     setTextMy('')
-    setBgColor('#0B1220')
+    setUseGradient(true)
+    setBgColor1('#0B1220')
+    setBgColor2('#1D4ED8')
+    setBgColor3('#0E7490')
     setTextColor('#67E8F9')
     setPixelFont('press_start')
     setSpeedSeconds(22)
@@ -94,7 +119,7 @@ export default function EventBannerManagerTab({
   const applyPreset = (preset: (typeof EVENT_BANNER_PRESETS)[number]) => {
     setName(preset.name)
     setText(preset.text)
-    setBgColor(preset.bgColor)
+    applyBgSpec(preset.bgColor)
     setTextColor(preset.textColor)
     setPixelFont(preset.pixelFont)
     setSpeedSeconds(preset.speedSeconds)
@@ -106,7 +131,7 @@ export default function EventBannerManagerTab({
     setName(b.name)
     setText(b.text)
     setTextMy(b.textMy)
-    setBgColor(b.bgColor)
+    applyBgSpec(b.bgColor)
     setTextColor(b.textColor)
     setPixelFont(b.pixelFont)
     setSpeedSeconds(b.speedSeconds)
@@ -145,7 +170,7 @@ export default function EventBannerManagerTab({
       form.append('name', name.trim())
       form.append('text', text.trim())
       form.append('textMy', textMy.trim())
-      form.append('bgColor', bgColor)
+      form.append('bgColor', composedBgColor)
       form.append('textColor', textColor)
       form.append('pixelFont', pixelFont)
       form.append('speedSeconds', String(speedSeconds))
@@ -248,7 +273,7 @@ export default function EventBannerManagerTab({
         </div>
         <RollingBannerStrip
           text={text || 'HAPPY HOLIDAYS FROM WINTER ARC MYANMAR!'}
-          bgColor={bgColor}
+          bgColor={composedBgColor}
           textColor={textColor}
           pixelFont={pixelFont}
           speedSeconds={speedSeconds}
@@ -363,52 +388,130 @@ export default function EventBannerManagerTab({
           />
         </div>
 
-        {/* Colors & Speed */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1">
-            <label className="mb-1 block text-xs font-semibold text-[#52606D]">
-              Background Color
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="color"
-                value={bgColor}
-                onChange={(e) => setBgColor(e.target.value.toUpperCase())}
-                className="h-7 w-9 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
-              />
-              <input
-                type="text"
-                value={bgColor}
-                onChange={(e) => setBgColor(e.target.value.toUpperCase())}
-                maxLength={7}
-                className="w-full border border-[#CBD5E1] bg-white px-2 py-1 font-mono text-xs text-[#0B1220]"
-              />
+        {/* Background (Solid or 3-Color Gradient) & Font Color */}
+        <div className="sm:col-span-2">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-[#52606D]">
+              Background Colors
+            </span>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setUseGradient(false)}
+                className={`border px-2 py-0.5 text-[11px] font-semibold ${
+                  !useGradient
+                    ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                    : 'border-[#CBD5E1] bg-white text-[#52606D]'
+                }`}
+              >
+                Solid
+              </button>
+              <button
+                type="button"
+                onClick={() => setUseGradient(true)}
+                className={`border px-2 py-0.5 text-[11px] font-semibold ${
+                  useGradient
+                    ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                    : 'border-[#CBD5E1] bg-white text-[#52606D]'
+                }`}
+              >
+                3-Color Gradient
+              </button>
             </div>
           </div>
 
-          <div className="flex-1">
-            <label className="mb-1 block text-xs font-semibold text-[#52606D]">
-              Font Color
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="color"
-                value={textColor}
-                onChange={(e) => setTextColor(e.target.value.toUpperCase())}
-                className="h-7 w-9 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
-              />
-              <input
-                type="text"
-                value={textColor}
-                onChange={(e) => setTextColor(e.target.value.toUpperCase())}
-                maxLength={7}
-                className="w-full border border-[#CBD5E1] bg-white px-2 py-1 font-mono text-xs text-[#0B1220]"
-              />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div>
+              <label className="mb-0.5 block text-[11px] text-[#52606D]">
+                {useGradient ? 'Color 1 (Left)' : 'Background'}
+              </label>
+              <div className="flex items-center gap-1">
+                <input
+                  type="color"
+                  value={bgColor1}
+                  onChange={(e) => setBgColor1(e.target.value.toUpperCase())}
+                  className="h-7 w-8 shrink-0 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
+                />
+                <input
+                  type="text"
+                  value={bgColor1}
+                  onChange={(e) => setBgColor1(e.target.value.toUpperCase())}
+                  maxLength={7}
+                  className="w-full border border-[#CBD5E1] bg-white px-1.5 py-1 font-mono text-[11px] text-[#0B1220]"
+                />
+              </div>
+            </div>
+
+            {useGradient && (
+              <>
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-[#52606D]">
+                    Color 2 (Center)
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="color"
+                      value={bgColor2}
+                      onChange={(e) => setBgColor2(e.target.value.toUpperCase())}
+                      className="h-7 w-8 shrink-0 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
+                    />
+                    <input
+                      type="text"
+                      value={bgColor2}
+                      onChange={(e) => setBgColor2(e.target.value.toUpperCase())}
+                      maxLength={7}
+                      className="w-full border border-[#CBD5E1] bg-white px-1.5 py-1 font-mono text-[11px] text-[#0B1220]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="mb-0.5 block text-[11px] text-[#52606D]">
+                    Color 3 (Right)
+                  </label>
+                  <div className="flex items-center gap-1">
+                    <input
+                      type="color"
+                      value={bgColor3}
+                      onChange={(e) => setBgColor3(e.target.value.toUpperCase())}
+                      className="h-7 w-8 shrink-0 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
+                    />
+                    <input
+                      type="text"
+                      value={bgColor3}
+                      onChange={(e) => setBgColor3(e.target.value.toUpperCase())}
+                      maxLength={7}
+                      className="w-full border border-[#CBD5E1] bg-white px-1.5 py-1 font-mono text-[11px] text-[#0B1220]"
+                    />
+                  </div>
+                </div>
+              </>
+            )}
+
+            <div>
+              <label className="mb-0.5 block text-[11px] text-[#52606D]">
+                Font Color
+              </label>
+              <div className="flex items-center gap-1">
+                <input
+                  type="color"
+                  value={textColor}
+                  onChange={(e) => setTextColor(e.target.value.toUpperCase())}
+                  className="h-7 w-8 shrink-0 cursor-pointer border border-[#CBD5E1] bg-white p-0.5"
+                />
+                <input
+                  type="text"
+                  value={textColor}
+                  onChange={(e) => setTextColor(e.target.value.toUpperCase())}
+                  maxLength={7}
+                  className="w-full border border-[#CBD5E1] bg-white px-1.5 py-1 font-mono text-[11px] text-[#0B1220]"
+                />
+              </div>
             </div>
           </div>
         </div>
 
-        <div>
+        <div className="sm:col-span-2">
           <div className="mb-1 flex items-center justify-between text-xs font-semibold text-[#52606D]">
             <label htmlFor="banner-speed-range">Rolling Speed</label>
             <span className="font-mono text-[11px] text-[#0284C7]">
@@ -527,8 +630,8 @@ export default function EventBannerManagerTab({
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span
-                      className="inline-block h-3.5 w-3.5 shrink-0 border border-[#CBD5E1]"
-                      style={{ backgroundColor: b.bgColor }}
+                      className="inline-block h-3.5 w-8 shrink-0 border border-[#CBD5E1]"
+                      style={{ background: buildBannerBackground(b.bgColor) }}
                       title={`BG ${b.bgColor}`}
                     />
                     <span
