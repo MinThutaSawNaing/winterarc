@@ -1,5 +1,12 @@
 import type { Metadata } from 'next'
-import { Manrope, Padauk, Space_Grotesk } from 'next/font/google'
+import {
+  Manrope,
+  Padauk,
+  Press_Start_2P,
+  Silkscreen,
+  Space_Grotesk,
+  VT323,
+} from 'next/font/google'
 import { notFound } from 'next/navigation'
 import { isLocale, locales, localizedSite, languageAlternates, localizedPath } from '@/lib/i18n'
 import '@/lib/fontawesome'
@@ -23,6 +30,27 @@ const bodyFont = Manrope({
 const displayFont = Space_Grotesk({
   subsets: ['latin'],
   variable: '--font-display',
+})
+
+const pixelArcadeFont = Press_Start_2P({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-pixel-arcade',
+  display: 'swap',
+})
+
+const pixelCrispFont = Silkscreen({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  variable: '--font-pixel-crisp',
+  display: 'swap',
+})
+
+const pixelRetroFont = VT323({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-pixel-retro',
+  display: 'swap',
 })
 
 const baseMetadata: Metadata = {
@@ -128,7 +156,7 @@ export default async function RootLayout({
   return (
     <html lang={locale}>
       <body
-        className={`${bodyFont.variable} ${displayFont.variable} ${burmeseFont.variable} bg-[var(--color-bg)] text-[var(--color-ink)] antialiased`}
+        className={`${bodyFont.variable} ${displayFont.variable} ${burmeseFont.variable} ${pixelArcadeFont.variable} ${pixelCrispFont.variable} ${pixelRetroFont.variable} bg-[var(--color-bg)] text-[var(--color-ink)] antialiased`}
       >
         <div className="relative">
           <a

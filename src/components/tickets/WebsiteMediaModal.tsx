@@ -4,6 +4,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { compressTicketImage } from '@/lib/tickets/compress-image'
 import type { SiteMediaItem, SiteMediaSection } from '@/lib/site-media'
 import { CloseIcon, SERIF_FONT_STYLE } from './TicketBadges'
+import EventBannerManagerTab from './EventBannerManagerTab'
+
+type ModalTab = SiteMediaSection | 'event_banners'
 
 export default function WebsiteMediaModal({
   open,
@@ -12,7 +15,8 @@ export default function WebsiteMediaModal({
   open: boolean
   onClose: () => void
 }) {
-  const [tab, setTab] = useState<SiteMediaSection>('customer_photo')
+  const [tab, setTab] = useState<ModalTab>('customer_photo')
+  const [bannerCount, setBannerCount] = useState<number>(0)
   const [items, setItems] = useState<SiteMediaItem[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -229,10 +233,10 @@ export default function WebsiteMediaModal({
               Admin Website Manager
             </p>
             <h2 className="text-xl font-bold text-[#0B1220]">
-              Customer Photos &amp; Logos
+              Website Media &amp; Event Banners
             </h2>
             <p className="text-xs text-[#52606D]">
-              Upload, reorder, hide, or remove customer photos and partner logos. Updates appear live on the homepage immediately.
+              Manage customer photos, partner logos, and rolling event banners. Updates appear live on the website immediately.
             </p>
           </div>
           <button
@@ -277,7 +281,27 @@ export default function WebsiteMediaModal({
           >
             Customer Logos ({logoCount})
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab('event_banners')
+              setError('')
+              setSuccess('')
+            }}
+            className={`border px-3 py-1.5 text-xs font-semibold ${
+              tab === 'event_banners'
+                ? 'border-[#0B1220] bg-[#0B1220] text-[#67E8F9]'
+                : 'border-[#CBD5E1] bg-white text-[#52606D] hover:text-[#0B1220]'
+            }`}
+          >
+            Event Banners{bannerCount > 0 ? ` (${bannerCount})` : ''}
+          </button>
         </div>
+
+        {tab === 'event_banners' ? (
+          <EventBannerManagerTab onCountChange={setBannerCount} />
+        ) : (
+          <>
 
         {error && (
           <div className="mt-3 shrink-0 border border-[#DC2626]/40 bg-[#FEF2F2] px-3 py-2 text-xs text-[#991B1B]">
@@ -530,6 +554,8 @@ export default function WebsiteMediaModal({
             </div>
           )}
         </div>
+          </>
+        )}
       </div>
     </div>
   )

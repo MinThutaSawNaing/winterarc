@@ -373,3 +373,40 @@ html.wia-intro-seen .brand-intro {
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.55);
 }
 
+/* Dynamic Rolling Event Banner (Pixelated Marquee) */
+@keyframes wa-banner-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.wa-event-banner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.wa-event-marquee-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: wa-banner-marquee var(--wa-banner-speed, 22s) linear infinite;
+}
+
+.wa-event-banner:hover .wa-event-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-event-marquee-track {
+    animation: none;
+  }
+}
+
+

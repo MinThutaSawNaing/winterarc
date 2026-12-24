@@ -105,6 +105,10 @@ export default function EngineerPortal({
   const [updatingTicket, setUpdatingTicket] = useState(false)
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [deletingTicket, setDeletingTicket] = useState(false)
+  const [cleanupModalOpen, setCleanupModalOpen] = useState(false)
+  const [cleanupChecked, setCleanupChecked] = useState(false)
+  const [cleanupTyped, setCleanupTyped] = useState('')
+  const [runningCleanup, setRunningCleanup] = useState(false)
   const [actionMsg, setActionMsg] = useState('')
   const threadEndRef = useRef<HTMLDivElement | null>(null)
 
@@ -359,17 +363,38 @@ export default function EngineerPortal({
     }
   }
 
+  const openCleanupModal = () => {
+    setCleanupChecked(false)
+    setCleanupTyped('')
+    setCleanupModalOpen(true)
+  }
+
   const handleRunCleanup = async () => {
+    if (
+      runningCleanup ||
+      !cleanupChecked ||
+      cleanupTyped.trim().toUpperCase() !== 'CLEANUP'
+    ) {
+      return
+    }
+    setRunningCleanup(true)
     setActionMsg('Cleaning expired photos...')
     try {
       const res = await fetch('/api/tickets/cleanup', { method: 'POST' })
       const data = await res.json()
       if (res.ok) {
+        setCleanupModalOpen(false)
+        setCleanupChecked(false)
+        setCleanupTyped('')
         setActionMsg(`Removed ${data.deleted || 0} expired photo(s).`)
         setTimeout(() => setActionMsg(''), 3500)
+      } else {
+        setActionMsg(data.error || 'Cleanup failed.')
       }
     } catch {
       setActionMsg('Cleanup failed.')
+    } finally {
+      setRunningCleanup(false)
     }
   }
 
@@ -577,7 +602,7 @@ export default function EngineerPortal({
 
               <button
                 type="button"
-                onClick={handleRunCleanup}
+                onClick={openCleanupModal}
                 className="border border-[#1E293B] bg-[#111C30] px-2.5 py-1 text-xs text-[#E2E8F0] hover:border-[#38BDF8]/60"
               >
                 Run Cleanup
@@ -1429,6 +1454,95 @@ export default function EngineerPortal({
           open={mediaModalOpen}
           onClose={() => setMediaModalOpen(false)}
         />
+      )}
+
+      {/* Double-Verification Modal for Photo Cleanup */}
+      {cleanupModalOpen && canManageCleanup && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[95] flex items-center justify-center bg-[#0B1220]/70 p-4"
+        >
+          <div className="w-full max-w-md border border-[#DC2626]/40 bg-white p-6 shadow-2xl">
+            <div className="flex items-start justify-between border-b border-[#E2E8F0] pb-3">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#991B1B]">
+                  Double Verification Required
+                </p>
+                <h2 className="mt-0.5 text-lg font-bold text-[#0B1220]">
+                  Confirm Expired Photo Cleanup
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCleanupModalOpen(false)}
+                aria-label="Close modal"
+                className="p-1 text-[#52606D] hover:text-[#0B1220]"
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-3 text-xs leading-relaxed text-[#1E293B]">
+              <p className="border-l-[3px] border-[#DC2626] bg-[#FEF2F2] px-3 py-2 text-[#991B1B]">
+                This action permanently deletes all expired ticket photo attachments older than{' '}
+                <strong>{RETENTION_LABELS[retentionDays]?.[locale]}</strong>. Deleted files cannot be recovered.
+              </p>
+              <p className="text-[11px] text-[#52606D]">
+                Website Media (Customer Photos, Logos, and Event Banner PNGs) will not be affected.
+              </p>
+
+              <label className="flex cursor-pointer items-start gap-2 border border-[#CBD5E1] bg-[#F8FAFC] p-2.5 text-xs font-semibold text-[#0B1220]">
+                <input
+                  type="checkbox"
+                  checked={cleanupChecked}
+                  onChange={(e) => setCleanupChecked(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  Step 1: I confirm I want to permanently purge expired ticket photos.
+                </span>
+              </label>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[#52606D]">
+                  Step 2: Type <span className="font-mono font-bold text-[#991B1B]">CLEANUP</span> to confirm *
+                </label>
+                <input
+                  type="text"
+                  autoComplete="off"
+                  value={cleanupTyped}
+                  onChange={(e) => setCleanupTyped(e.target.value)}
+                  placeholder="Type CLEANUP"
+                  className="w-full border border-[#CBD5E1] bg-white px-3 py-1.5 font-mono text-xs text-[#0B1220] focus:border-[#DC2626] focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end gap-2 border-t border-[#E2E8F0] pt-4">
+              <button
+                type="button"
+                disabled={runningCleanup}
+                onClick={() => setCleanupModalOpen(false)}
+                className="border border-[#CBD5E1] bg-white px-3.5 py-1.5 text-xs text-[#52606D] hover:bg-[#F8FAFC]"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={
+                  runningCleanup ||
+                  !cleanupChecked ||
+                  cleanupTyped.trim().toUpperCase() !== 'CLEANUP'
+                }
+                onClick={handleRunCleanup}
+                className="bg-[#991B1B] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#7F1D1D] disabled:opacity-40"
+              >
+                {runningCleanup ? 'Running Cleanup...' : 'Confirm & Run Cleanup'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   )

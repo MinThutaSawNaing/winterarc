@@ -14,13 +14,20 @@ export async function GET(
 
   const { tablesDB, storage } = createAdminClient()
 
-  // Security: strictly verify this fileId belongs to public site_media (never private ticket photos)
-  const check = await tablesDB.listRows({
-    databaseId: TICKET_DB_ID,
-    tableId: TABLES.siteMedia,
-    queries: [Query.equal('fileId', fileId), Query.limit(1)],
-  })
-  if (check.rows.length === 0) {
+  // Security: strictly verify this fileId belongs to public site_media or event_banners (never private ticket photos)
+  const [mediaCheck, bannerCheck] = await Promise.all([
+    tablesDB.listRows({
+      databaseId: TICKET_DB_ID,
+      tableId: TABLES.siteMedia,
+      queries: [Query.equal('fileId', fileId), Query.limit(1)],
+    }),
+    tablesDB.listRows({
+      databaseId: TICKET_DB_ID,
+      tableId: TABLES.eventBanners,
+      queries: [Query.equal('iconFileId', fileId), Query.limit(1)],
+    }),
+  ])
+  if (mediaCheck.rows.length === 0 && bannerCheck.rows.length === 0) {
     return NextResponse.json({ error: 'Media not found.' }, { status: 404 })
   }
 

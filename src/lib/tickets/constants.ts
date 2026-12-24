@@ -10,6 +10,7 @@ export const TABLES = {
   syncState: 'sync_state',
   notificationOtps: 'notification_otps',
   siteMedia: 'site_media',
+  eventBanners: 'event_banners',
 } as const
 
 export const PHOTO_BUCKET_ID = 'ticket_photos'

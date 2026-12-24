@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 import '@/components/poweredByWinterArcAnimation/poweredByWinterArcAnimation.css'
 import { LOLI_OPEN_EVENT } from '@/lib/loli-config'
 import ContactModal from '@/components/ContactModal'
+import EventBanner from '@/components/EventBanner'
 import MobileNav, { AnimatedMenuIcon } from '@/components/MobileNav'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { localizedPath, type Locale } from '@/lib/i18n'
@@ -205,6 +206,8 @@ export default function Header({ locale = 'en' }: { locale?: Locale }) {
           <AnimatedMenuIcon open={mobileMenuOpen} />
         </button>
       </div>
+
+      {!isSupportPage && <EventBanner locale={locale} />}
 
       <MobileNav
         locale={locale}

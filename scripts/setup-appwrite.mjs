@@ -210,6 +210,34 @@ async function main() {
     tablesDB.createBooleanColumn(DB_ID, 'site_media', 'active', false, true)
   )
 
+  // --- event_banners (Dynamic Rolling Event Banners) ---
+  await ignoreAlreadyExists('table:event_banners', () =>
+    tablesDB.createTable({ databaseId: DB_ID, tableId: 'event_banners', name: 'Event Banners' })
+  )
+  const bannerStrCols = [
+    ['name', 120, true, undefined],
+    ['text', 500, true, undefined],
+    ['textMy', 500, false, ''],
+    ['bgColor', 24, false, '#0B1220'],
+    ['textColor', 24, false, '#67E8F9'],
+    ['pixelFont', 24, false, 'press_start'],
+    ['iconFileId', 64, false, ''],
+    ['iconUrl', 500, false, ''],
+    ['linkUrl', 300, false, ''],
+    ['createdAt', 40, true, undefined],
+  ]
+  for (const [key, size, required, xdefault] of bannerStrCols) {
+    await ignoreAlreadyExists(`event_banners.${key}`, () =>
+      tablesDB.createStringColumn(DB_ID, 'event_banners', key, size, required, xdefault)
+    )
+  }
+  await ignoreAlreadyExists('event_banners.speedSeconds', () =>
+    tablesDB.createIntegerColumn(DB_ID, 'event_banners', 'speedSeconds', false, 5, 60, 22)
+  )
+  await ignoreAlreadyExists('event_banners.active', () =>
+    tablesDB.createBooleanColumn(DB_ID, 'event_banners', 'active', false, false)
+  )
+
   console.log('3. Waiting for columns to become available...')
   await Promise.all([
     waitForColumns('tickets', ['ticketCode', 'customerId', 'status', 'priority', 'assigneeId', 'lastMessageAt']),
@@ -218,6 +246,7 @@ async function main() {
     waitForColumns('login_rate_limits', ['keyHash']),
     waitForColumns('sync_state', ['version', 'lastEventAt']),
     waitForColumns('site_media', ['section', 'title', 'imageUrl', 'sortOrder', 'active']),
+    waitForColumns('event_banners', ['name', 'text', 'bgColor', 'textColor', 'pixelFont', 'active']),
   ])
 
   console.log('4. Creating indexes...')
