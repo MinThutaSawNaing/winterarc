@@ -59,27 +59,27 @@ export default function Portfolio({ locale = 'en' }) {
   return (
     <section
       id="portfolio"
-      className="section-shell bg-white py-20 md:py-28"
+      className="section-shell bg-white py-20 md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-5 md:max-w-3xl">
+        <div className="flex flex-col gap-4 md:max-w-3xl">
           <span className="section-label">{my ? 'Solution နမူနာများ' : 'Solution Examples'}</span>
-          <h2 className="text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
+          <h2 className="text-3xl font-normal tracking-tight text-[#0B1220] md:text-4xl">
             {my ? 'Feature ထည့်ရုံသက်သက်မဟုတ်ဘဲ လုပ်ငန်းလိုအပ်ချက်ကို တကယ်ဖြေရှင်းပေးမယ့် Digital Product များ' : 'Digital products shaped around business clarity, not just feature delivery.'}
           </h2>
-          <p className="text-sm leading-7 text-[var(--color-muted)] md:text-base">
+          <p className="text-sm leading-7 text-[#52606D] sm:text-base">
             {my ? 'ဒါတွေက ကျွန်တော်တို့ တည်ဆောက်ပေးနိုင်တဲ့ Solution နယ်ပယ် နမူနာတွေဖြစ်ပြီး ထုတ်ပြန်ထားတဲ့ Client Case Study တွေတော့ မဟုတ်ပါဘူး။ သက်ဆိုင်ရာ Demo တွေနဲ့ ခွင့်ပြုချက်နဲ့ ပြသနိုင်တဲ့ လက်ရာတွေကို ကြည့်ချင်ရင် ကျွန်တော်တို့နဲ့ တိုက်ရိုက်ဆွေးနွေးနိုင်ပါတယ်။' : <>Illustrative solution areas, not published client case studies. Talk to us
             about relevant demonstrations and the work we can share with permission.</>}
           </p>
         </div>
 
-        <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          {localizedProjects.map((project) => (
+        <div className="mt-12 grid border border-[#D5E3EE] bg-white lg:grid-cols-3 [&>*]:border-b [&>*]:border-[#D5E3EE] lg:[&>*]:border-b-0 lg:[&>*:not(:last-child)]:border-r">
+          {localizedProjects.map((project, idx) => (
             <article
               key={project.title}
-              className="panel-card overflow-hidden rounded-xl transition hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)]"
+              className="group flex flex-col transition-colors hover:bg-[#F8FAFC]"
             >
-              <div className="relative h-52 w-full overflow-hidden">
+              <div className="relative h-52 w-full overflow-hidden border-b border-[#D5E3EE] bg-[#0B1220]">
                 <Image
                   src={project.image}
                   alt={project.title}
@@ -87,32 +87,35 @@ export default function Portfolio({ locale = 'en' }) {
                   className="object-cover"
                   sizes="(min-width: 1024px) 33vw, 100vw"
                 />
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.04)_0%,rgba(15,23,42,0.48)_100%)]" />
-                <div className="absolute bottom-4 left-4">
-                  <span className="inline-flex rounded-lg border border-white/20 bg-white/[0.1] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-sm">
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(11,18,32,0.06)_0%,rgba(11,18,32,0.55)_100%)]" />
+                <div className="absolute bottom-3 left-3 flex items-center gap-2">
+                  <span className="inline-flex border border-[#38BDF8]/40 bg-[#0B1220]/90 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#67E8F9]">
                     {project.category}
                   </span>
                 </div>
+                <span className="absolute right-3 top-3 bg-[#0B1220]/85 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#CBD5E1]">
+                  0{idx + 1}
+                </span>
               </div>
 
-              <div className="p-6">
-                <h3 className="text-lg font-bold tracking-[-0.02em] text-[var(--color-ink)]">
+              <div className="flex flex-1 flex-col p-6">
+                <h3 className="text-xl font-semibold tracking-tight text-[#0B1220]">
                   {project.title}
                 </h3>
 
-                <p className="mt-3 text-sm leading-7 text-[var(--color-muted)]">
+                <p className="mt-3 text-sm leading-7 text-[#52606D]">
                   {project.description}
                 </p>
 
-                <p className="mt-4 rounded-lg bg-[var(--color-brand-soft)] px-4 py-3 text-sm font-medium leading-6 text-[var(--color-brand-deep)]">
+                <p className="mt-5 border-l-[3px] border-l-[#0284C7] bg-[#F8FAFC] px-4 py-3 text-xs font-medium leading-6 text-[#0B1220] sm:text-sm">
                   {project.focus}
                 </p>
 
-                <div className="mt-5 flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-1.5 pt-5">
                   {project.tech.map((item) => (
                     <span
                       key={item}
-                      className="rounded-lg border border-[var(--color-line)] bg-[var(--color-bg-alt)] px-2.5 py-1 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--color-muted)]"
+                      className="border border-[#D5E3EE] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] text-[#52606D]"
                     >
                       {item}
                     </span>

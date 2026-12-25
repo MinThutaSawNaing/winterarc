@@ -39,32 +39,34 @@ export default function About({ locale = 'en' }: { locale?: Locale }) {
     { title: 'အဆင့်တိုင်းမှာ ပွင့်လင်းစွာ ပူးပေါင်းဆောင်ရွက်တယ်', description: 'ဦးစားပေးလုပ်မယ့်အပိုင်းတွေ၊ တိုးတက်မှုအခြေအနေနဲ့ နောက်ထပ်ဆုံးဖြတ်ရမယ့်အချက်တွေကို ပုံမှန်အသိပေးထားတာမို့ မမျှော်လင့်ထားတဲ့ အပြောင်းအလဲတွေ မဖြစ်စေပါဘူး။' },
   ] : principles
   return (
-    <section id="about" className="section-shell bg-white py-20 md:py-28">
+    <section id="about" className="section-shell bg-[#F8FAFC] py-20 md:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1fr_1fr] lg:items-start">
-          <div>
-            <span className="section-label">{my ? 'Winter Arc Myanmar အကြောင်း' : 'About Winter Arc Myanmar'}</span>
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-stretch">
+          <div className="flex flex-col justify-between lg:col-span-7">
+            <div>
+              <span className="section-label">{my ? 'Winter Arc Myanmar အကြောင်း' : 'About Winter Arc Myanmar'}</span>
 
-            <h2 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
-              {my ? 'သင့်လုပ်ငန်းရဲ့ အဆင့်အတန်းနဲ့ ထိုက်တန်တဲ့ Software ကို တည်ဆောက်ပေးမယ့် Product-minded Team' : 'A product-minded team for organizations that want software to feel as strong as their business.'}
-            </h2>
+              <h2 className="mt-4 text-3xl font-normal tracking-tight text-[#0B1220] md:text-4xl">
+                {my ? 'သင့်လုပ်ငန်းရဲ့ အဆင့်အတန်းနဲ့ ထိုက်တန်တဲ့ Software ကို တည်ဆောက်ပေးမယ့် Product-minded Team' : 'A product-minded team for organizations that want software to feel as strong as their business.'}
+              </h2>
 
-            <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--color-muted)] md:text-base">
-              {my ? 'ကျွန်တော်တို့က သုံးရရှင်းလင်းတဲ့ UX၊ ခိုင်မာတဲ့ Engineering နဲ့ လက်တွေ့ကျတဲ့ ဆုံးဖြတ်ချက်တွေကို ပေါင်းစပ်လုပ်ဆောင်ပါတယ်။ ဒါကြောင့် အပိုင်းလိုက် ပြတ်တောက်နေတာမျိုး မဖြစ်ဘဲ ပထမဆုံးဆွေးနွေးချိန်ကနေ Launch အထိ အချိတ်အဆက်မိပြီး သေသပ်တဲ့ Product တစ်ခု ရရှိစေပါတယ်။' : <>We work at the intersection of UX clarity, technical execution, and
-              practical decision-making. That means fewer disconnected deliverables
-              and a more coherent product from first conversation to launch.</>}
-            </p>
+              <p className="mt-5 max-w-2xl text-sm leading-7 text-[#52606D] sm:text-base">
+                {my ? 'ကျွန်တော်တို့က သုံးရရှင်းလင်းတဲ့ UX၊ ခိုင်မာတဲ့ Engineering နဲ့ လက်တွေ့ကျတဲ့ ဆုံးဖြတ်ချက်တွေကို ပေါင်းစပ်လုပ်ဆောင်ပါတယ်။ ဒါကြောင့် အပိုင်းလိုက် ပြတ်တောက်နေတာမျိုး မဖြစ်ဘဲ ပထမဆုံးဆွေးနွေးချိန်ကနေ Launch အထိ အချိတ်အဆက်မိပြီး သေသပ်တဲ့ Product တစ်ခု ရရှိစေပါတယ်။' : <>We work at the intersection of UX clarity, technical execution, and
+                practical decision-making. That means fewer disconnected deliverables
+                and a more coherent product from first conversation to launch.</>}
+              </p>
+            </div>
 
-            <div className="mt-8 grid grid-cols-2 gap-4">
-              {localizedStats.map((item) => (
-                <div
-                  key={item.label}
-                  className="panel-card rounded-xl p-5"
-                >
-                  <div className="text-xl font-bold tracking-[-0.02em] text-[var(--color-brand)] md:text-2xl">
+            <div className="mt-8 grid border border-[#D5E3EE] bg-white sm:grid-cols-2 [&>*]:border-b [&>*]:border-[#D5E3EE] sm:[&>*:nth-child(odd)]:border-r sm:[&>*:nth-last-child(-n+2)]:border-b-0">
+              {localizedStats.map((item, idx) => (
+                <div key={item.label} className="p-5">
+                  <span className="font-mono text-[11px] font-semibold text-[#0284C7]">
+                    0{idx + 1}
+                  </span>
+                  <div className="mt-1.5 font-[var(--font-display)] text-lg font-semibold tracking-tight text-[#0B1220] md:text-xl">
                     {item.value}
                   </div>
-                  <div className="mt-2 text-sm font-medium leading-6 text-[var(--color-muted)]">
+                  <div className="mt-1.5 text-xs leading-6 text-[#52606D] sm:text-sm">
                     {item.label}
                   </div>
                 </div>
@@ -72,27 +74,27 @@ export default function About({ locale = 'en' }: { locale?: Locale }) {
             </div>
           </div>
 
-          <div data-snow-surface="dark" className="panel-card-dark rounded-2xl p-6 sm:p-8">
-            <div className="rounded-xl border border-white/8 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01))] p-6 sm:p-7">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200/70">
+          <div
+            data-snow-surface="dark"
+            className="flex flex-col justify-between border border-[#1E293B] bg-[#0B1220] p-6 text-white sm:p-8 lg:col-span-5"
+          >
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#67E8F9]">
                 {my ? 'ကျွန်တော်တို့ကို ရွေးချယ်ကြရတဲ့ အကြောင်းရင်းများ' : 'Why teams choose us'}
               </p>
 
-              <div className="mt-6 grid gap-4">
+              <div className="mt-6 divide-y divide-[#1E293B] border-y border-[#1E293B]">
                 {localizedPrinciples.map((item, index) => (
-                  <div
-                    key={item.title}
-                    className="rounded-xl border border-white/8 bg-white/[0.04] p-5"
-                  >
+                  <div key={item.title} className="py-5">
                     <div className="flex items-start gap-4">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-xs font-semibold text-blue-100">
+                      <span className="mt-0.5 font-mono text-xs font-semibold text-[#38BDF8]">
                         0{index + 1}
                       </span>
                       <div>
-                        <h3 className="text-sm font-semibold text-white">
+                        <h3 className="text-base font-semibold text-white">
                           {item.title}
                         </h3>
-                        <p className="mt-2 text-sm leading-7 text-slate-300">
+                        <p className="mt-2 text-sm leading-7 text-[#CBD5E1]">
                           {item.description}
                         </p>
                       </div>

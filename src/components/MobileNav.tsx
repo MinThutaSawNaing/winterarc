@@ -200,19 +200,19 @@ export default function MobileNav({
             exit={reduceMotion ? undefined : 'exit'}
             variants={panelVariants}
           >
-            <div className="header-mobile-panel__header flex items-center justify-between border-b border-[var(--color-line)] px-4 py-3.5">
+            <div className="header-mobile-panel__header flex items-center justify-between border-b border-[#1E293B] px-4 py-3.5">
               <div>
-                <p className="text-[0.62rem] font-bold uppercase tracking-[0.2em] text-[var(--color-muted)]">
+                <p className="text-[0.65rem] font-semibold uppercase tracking-[0.16em] text-[#67E8F9]">
                   {locale === 'my' ? 'မီနူး' : 'Navigation'}
                 </p>
-                <p className="mt-0.5 text-sm font-semibold text-[var(--color-ink)]">
+                <p className="mt-0.5 text-sm font-semibold text-white">
                   Winter Arc Myanmar
                 </p>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                className="header-mobile-close inline-flex items-center gap-1.5 rounded-lg border border-[var(--color-line)] bg-white/80 px-3 py-2 text-xs font-semibold text-[var(--color-ink)] transition hover:bg-[var(--color-bg-alt)]"
+                className="header-mobile-close inline-flex items-center gap-1.5 border border-[#334155] bg-transparent px-3 py-2 text-xs font-semibold text-[#E2E8F0] transition hover:bg-[#132238]"
               >
                 {locale === 'my' ? 'ပိတ်ရန်' : 'Close'}
               </button>

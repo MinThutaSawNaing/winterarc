@@ -37,39 +37,42 @@ export default function Technologies({ locale = 'en' }) {
     <section
       id="technologies"
       data-snow-surface="dark"
-      className="section-shell bg-[var(--color-panel-dark)] py-20 text-white md:py-28"
+      className="section-shell bg-[#0B1220] py-20 text-white md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-white/8 bg-[linear-gradient(180deg,rgba(255,255,255,0.04),rgba(255,255,255,0.01))] p-6 sm:p-8 lg:p-10">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <span className="inline-flex items-center rounded-lg border border-white/[0.1] bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-100">
-                {my ? 'အသုံးပြုတဲ့ နည်းပညာများ' : 'Technologies'}
-              </span>
-              <h2 className="mt-4 max-w-3xl text-2xl font-bold tracking-[-0.03em] text-white md:text-3xl">
-                {my ? 'တည်ငြိမ်ပြီး ထိန်းသိမ်းရလွယ်ကာ ရေရှည်တိုးချဲ့နိုင်မယ့် ခေတ်မီနည်းပညာများ' : 'Modern tools selected for stability, maintainability, and long-term growth.'}
-              </h2>
-            </div>
-
-            <p className="max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-              {my ? 'မလိုအပ်ဘဲ မရှုပ်ထွေးစေဘဲ မြန်ဆန်တဲ့ UI တွေ၊ စိတ်ချရတဲ့ Backend Workflow တွေနဲ့ Cloud ပေါ်မှာ အလွယ်တကူ Deploy လုပ်နိုင်ဖို့ ကျွန်တော်တို့ရဲ့ Tech Stack ကို ရွေးချယ်အသုံးပြုထားပါတယ်။' : <>Our stack supports fast interfaces, dependable backend workflows,
-              and cloud-ready delivery while staying pragmatic about complexity.</>}
-            </p>
+        <div className="flex flex-col gap-5 border-b border-[#1E293B] pb-8 lg:flex-row lg:items-end lg:justify-between">
+          <div>
+            <span className="section-label section-label--dark">
+              {my ? 'အသုံးပြုတဲ့ နည်းပညာများ' : 'Technologies'}
+            </span>
+            <h2 className="mt-4 max-w-3xl text-3xl font-normal tracking-tight text-white md:text-4xl">
+              {my ? 'တည်ငြိမ်ပြီး ထိန်းသိမ်းရလွယ်ကာ ရေရှည်တိုးချဲ့နိုင်မယ့် ခေတ်မီနည်းပညာများ' : 'Modern tools selected for stability, maintainability, and long-term growth.'}
+            </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-            {technologies.map((tech) => (
-              <div
-                key={tech.name}
-                className="rounded-xl border border-white/8 bg-white/[0.04] px-5 py-6 text-center transition hover:-translate-y-1 hover:border-white/16 hover:bg-white/[0.06]"
-              >
-                <div className={`text-3xl ${tech.color}`}>{tech.icon}</div>
-                <p className="mt-3 text-xs font-semibold tracking-[0.01em] text-white sm:text-sm">
-                  {tech.name}
-                </p>
+          <p className="max-w-xl text-sm leading-7 text-[#CBD5E1]">
+            {my ? 'မလိုအပ်ဘဲ မရှုပ်ထွေးစေဘဲ မြန်ဆန်တဲ့ UI တွေ၊ စိတ်ချရတဲ့ Backend Workflow တွေနဲ့ Cloud ပေါ်မှာ အလွယ်တကူ Deploy လုပ်နိုင်ဖို့ ကျွန်တော်တို့ရဲ့ Tech Stack ကို ရွေးချယ်အသုံးပြုထားပါတယ်။' : <>Our stack supports fast interfaces, dependable backend workflows,
+            and cloud-ready delivery while staying pragmatic about complexity.</>}
+          </p>
+        </div>
+
+        <div className="mt-8 grid grid-cols-2 border-l border-t border-[#1E293B] sm:grid-cols-4">
+          {technologies.map((tech, idx) => (
+            <div
+              key={tech.name}
+              className="group flex flex-col items-start justify-between border-b border-r border-[#1E293B] bg-[#111C30]/50 p-6 transition-colors hover:bg-[#132238]"
+            >
+              <div className="flex w-full items-center justify-between">
+                <div className={`text-2xl ${tech.color}`}>{tech.icon}</div>
+                <span className="font-mono text-[11px] text-[#64748B]">
+                  0{idx + 1}
+                </span>
               </div>
-            ))}
-          </div>
+              <p className="mt-5 text-sm font-semibold tracking-wide text-white">
+                {tech.name}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </section>

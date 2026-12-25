@@ -106,31 +106,31 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
       onClick={handleBackdropClick}
       onClose={onClose}
       aria-labelledby="contact-dialog-title"
-      className="fixed inset-0 z-[60] m-auto max-h-[90dvh] w-full max-w-md overflow-y-auto rounded-2xl border border-white/8 bg-[var(--color-panel-dark)] p-0 shadow-[var(--shadow-elevated)] backdrop:bg-[rgba(15,23,42,0.48)] backdrop:backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] m-auto max-h-[90dvh] w-full max-w-md overflow-y-auto border border-[#1E293B] bg-[#0B1220] p-0 text-white backdrop:bg-[rgba(11,18,32,0.68)]"
     >
-      <div className="relative p-6 sm:p-8">
+      <div className="relative p-6 sm:p-7">
         <button
           type="button"
           onClick={onClose}
           aria-label={my ? 'ဆက်သွယ်ရန် ဝင်းဒိုးပိတ်ရန်' : 'Close contact dialog'}
-          className="absolute right-4 top-4 rounded-lg border border-white/10 bg-white/[0.06] p-2 text-slate-300 transition-colors hover:bg-white/[0.12] hover:text-white"
+          className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center border border-[#334155] bg-[#111C30] text-[#CBD5E1] transition-colors hover:border-[#67E8F9] hover:text-white"
         >
           <FontAwesomeIcon icon={faXmark} className="text-sm" />
         </button>
 
-        <span className="inline-flex rounded-lg border border-white/10 bg-white/[0.06] px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-blue-100">
+        <span className="section-label section-label--dark">
           {my ? 'ဆက်သွယ်ဆွေးနွေးရန်' : "Let's Talk"}
         </span>
 
-        <h2 id="contact-dialog-title" className="mt-4 text-xl font-bold tracking-[-0.03em] text-white sm:text-2xl">
+        <h2 id="contact-dialog-title" className="mt-3 text-2xl font-normal tracking-tight text-white">
           {my ? 'အဆင်ပြေတဲ့ ဆက်သွယ်နည်းကို ရွေးချယ်ပါ' : "Choose how you'd like to reach us"}
         </h2>
 
-        <p className="mt-2 text-sm leading-7 text-slate-300">
+        <p className="mt-2 text-sm leading-6 text-[#CBD5E1]">
           {my ? 'အောက်က နည်းလမ်းတစ်ခုခုနဲ့ ဆက်သွယ်လိုက်ပါ။ ကျွန်တော်တို့ အမြန်ဆုံး ပြန်လည်ဆက်သွယ်ပေးပါမယ်။' : "Select a contact method below and we'll get back to you promptly."}
         </p>
 
-        <div className="mt-6 grid gap-3">
+        <div className="mt-6 divide-y divide-[#1E293B] border border-[#1E293B]">
           {options.map((option) => (
             <a
               key={option.label}
@@ -144,10 +144,10 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
               onClick={() => {
                 setTimeout(onClose, 100)
               }}
-              className="group flex items-center gap-4 rounded-xl border border-white/8 bg-white/[0.04] p-4 transition hover:border-white/16 hover:bg-white/[0.06]"
+              className="group flex items-center gap-4 border-l-[3px] border-l-transparent bg-[#111C30] p-4 transition-colors hover:border-l-[#38BDF8] hover:bg-[#132238]"
             >
               <div
-                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/[0.08] text-lg ${option.iconClass}`}
+                className={`flex h-10 w-10 shrink-0 items-center justify-center border border-[#1E293B] bg-[#0B1220] text-base ${option.iconClass}`}
               >
                 <FontAwesomeIcon icon={option.icon} />
               </div>
@@ -155,33 +155,21 @@ export default function ContactModal({ open, onClose, locale = 'en' }: ContactMo
                 <p className="text-sm font-semibold text-white">
                   {option.label}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-[#94A3B8]">
                   {option.description}
                 </p>
-                <p className="mt-0.5 truncate text-sm font-medium text-slate-200">
+                <p className="mt-0.5 truncate text-sm font-medium text-[#E2E8F0]">
                   {option.value}
                 </p>
               </div>
-              <div className="ml-auto shrink-0 text-slate-500 transition-transform group-hover:translate-x-0.5">
-                <svg
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5l7 7-7 7"
-                  />
-                </svg>
+              <div className="ml-auto shrink-0 font-mono text-sm text-[#64748B] transition-colors group-hover:text-[#67E8F9]">
+                →
               </div>
             </a>
           ))}
         </div>
 
-        <p className="mt-5 text-center text-xs text-slate-400">
+        <p className="mt-5 text-center text-xs text-[#94A3B8]">
           {my ? 'တနင်္လာ - သောကြာ၊ မနက် ၉:၀၀ - ညနေ ၆:၀၀ (မြန်မာစံတော်ချိန်) အတွင်း ဆက်သွယ်နိုင်ပါတယ်' : 'Available Monday - Friday, 9:00 AM - 6:00 PM (Myanmar Time)'}
         </p>
       </div>

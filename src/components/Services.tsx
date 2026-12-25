@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { localizedPath, type Locale } from '@/lib/i18n'
 import {
@@ -54,22 +55,22 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
   return (
     <section
       id="services"
-      className="section-shell relative bg-[var(--color-bg-alt)] py-20 md:py-28"
+      className="section-shell relative bg-white py-20 md:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-end">
-          <div>
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-6">
             <span className="section-label">{my ? 'ဝန်ဆောင်မှုများ' : 'Services'}</span>
-            <h2 className="mt-4 text-2xl font-bold tracking-[-0.03em] text-[var(--color-ink)] md:text-3xl lg:text-4xl">
+            <h2 className="mt-4 text-3xl font-normal tracking-tight text-[#0B1220] md:text-4xl">
               {my ? 'သုံးရလွယ်ကူတဲ့ UX နဲ့ စိတ်ချရတဲ့ လက်ရာအတွက် ဝန်ဆောင်မှုများ' : 'Capabilities that deliver sharper UX and more dependable execution.'}
             </h2>
           </div>
 
-          <div className="panel-card rounded-xl p-6">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-brand-deep)]">
+          <div className="border-l-[3px] border-l-[#0284C7] bg-[#F8FAFC] py-4 pl-5 pr-4 lg:col-span-6">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#0284C7]">
               {my ? 'ပူးပေါင်းဆောင်ရွက်ပုံ' : 'Engagement approach'}
             </p>
-            <p className="mt-3 text-sm leading-7 text-[var(--color-muted)] md:text-base">
+            <p className="mt-2 text-sm leading-7 text-[#52606D]">
               {my ? 'မရှင်းမလင်းဖြစ်နေတဲ့ လိုအပ်ချက်တွေနဲ့ သုံးရခက်တဲ့ UI တွေအစား စနစ်တကျစီစဉ်ထားပြီး နောင်တိုးချဲ့လို့ရကာ သင့်လုပ်ငန်းပုံရိပ်ကို မြှင့်တင်ပေးမယ့် Software ဖြစ်လာအောင် ကူညီပေးပါတယ်။' : <>We help teams move from fragmented requirements and unclear interfaces
               toward software that feels deliberate, scalable, and ready to represent
               the business well.</>}
@@ -77,31 +78,39 @@ export default function Services({ locale = 'en' }: { locale?: Locale }) {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {localizedServices.map((service) => (
+        <div className="mt-12 grid border border-[#D5E3EE] bg-white md:grid-cols-2 xl:grid-cols-4 [&>*]:border-b [&>*]:border-[#D5E3EE] md:[&>*:nth-child(odd)]:border-r xl:[&>*]:border-b-0 xl:[&>*:not(:last-child)]:border-r">
+          {localizedServices.map((service, idx) => (
             <article
               key={service.title}
-              className="panel-card group rounded-xl p-6 transition duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-elevated)]"
+              className="group flex flex-col p-6 transition-colors hover:bg-[#F0F9FF]"
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[var(--color-brand-soft)] text-lg text-[var(--color-brand)]">
-                <FontAwesomeIcon icon={service.icon} />
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold text-[#0284C7]">
+                  0{idx + 1}
+                </span>
+                <span className="flex h-9 w-9 items-center justify-center border border-[#D5E3EE] bg-[#F8FAFC] text-sm text-[#0B1220] transition-colors group-hover:border-[#0284C7] group-hover:bg-[#0B1220] group-hover:text-[#67E8F9]">
+                  <FontAwesomeIcon icon={service.icon} />
+                </span>
               </div>
 
-              <h3 className="mt-5 text-lg font-bold tracking-[-0.02em] text-[var(--color-ink)]">
+              <h3 className="mt-5 text-xl font-semibold tracking-tight text-[#0B1220]">
                 {service.title}
               </h3>
 
-              <p className="mt-3 text-sm leading-7 text-[var(--color-muted)]">
+              <p className="mt-3 text-sm leading-7 text-[#52606D]">
                 {service.description}
               </p>
 
-              <div className="mt-6 h-px w-full bg-[var(--color-line)]" />
-              <p className="mt-4 text-sm font-medium leading-7 text-[var(--color-ink)]">
+              <div className="mt-6 h-px w-full bg-[#E2E8F0]" />
+              <p className="mt-4 text-xs font-medium leading-6 text-[#0B1220] sm:text-sm">
                 {service.outcome}
               </p>
-              <a href={localizedPath(locale, `/services/${service.slug}`)} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded font-semibold text-[var(--color-brand-deep)] underline underline-offset-4">
+              <Link
+                href={localizedPath(locale, `/services/${service.slug}`)}
+                className="mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-xs font-semibold uppercase tracking-[0.08em] text-[#0284C7] underline underline-offset-4 transition-colors hover:text-[#0B1220]"
+              >
                 {my ? `${service.title} အကြောင်း ကြည့်ရန်` : `Explore ${service.title.toLowerCase()}`} <span aria-hidden="true">→</span>
-              </a>
+              </Link>
             </article>
           ))}
         </div>

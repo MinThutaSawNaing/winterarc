@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { localizedPath, type Locale } from '@/lib/i18n'
 
 const questions = [
@@ -33,23 +34,26 @@ export default function ProjectFaq({ locale = 'en' }: { locale?: Locale }) {
     { question: 'Google မှာ ထိပ်ဆုံးအဆင့် ရောက်မယ်လို့ အာမခံပေးလား။', answer: 'အာမမခံနိုင်ပါဘူး။ Technical SEO၊ Page Content နဲ့ ရှာဖွေရလွယ်ကူမှုတွေကို ကောင်းမွန်အောင် လုပ်ပေးနိုင်ပေမယ့် Indexing နဲ့ Ranking ကို Search Engine တွေကပဲ ဆုံးဖြတ်ပါတယ်။ ရှာဖွေတဲ့စကားလုံး၊ တည်နေရာ၊ ပြိုင်ဆိုင်မှုနဲ့ အချိန်ပေါ်လိုက်ပြီး Ranking က ပြောင်းလဲနိုင်ပါတယ်။' },
   ] : questions
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="section-shell bg-[var(--color-bg-alt)] py-20 md:py-28">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-8">
-        <div>
+    <section id="faq" aria-labelledby="faq-heading" className="section-shell bg-[#F8FAFC] py-20 md:py-24">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-14 lg:px-8">
+        <div className="lg:col-span-5">
           <span className="section-label">{my ? 'မစတင်ခင် သိထားသင့်တာများ' : 'Before we start'}</span>
-          <h2 id="faq-heading" className="mt-5 text-3xl font-bold tracking-tight sm:text-4xl">{my ? 'ပရောဂျက်တစ်ခု အောင်မြင်ဖို့ ရှင်းလင်းတဲ့ နားလည်မှုကနေ စတင်ပါတယ်' : 'Good projects start with clear expectations.'}</h2>
-          <p className="mt-5 text-base leading-8 text-[var(--color-muted)]">{my ? 'နောက်တစ်ဆင့် စတင်နိုင်ဖို့ အထောက်အကူဖြစ်မယ့် လက်တွေ့ကျတဲ့ အဖြေတွေပါ။ သင့်ပရောဂျက်အတွက် အသေးစိတ်သိချင်ရင် ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက်ဆွေးနွေးနိုင်ပါတယ်။' : 'A few practical answers to help you take the next step. For details specific to your project, talk directly with our team.'}</p>
-          <a href={localizedPath(locale, '/terms')} className="mt-5 inline-flex min-h-11 items-center font-semibold text-[var(--color-brand-deep)] underline underline-offset-4">{my ? 'Website အသုံးပြုမှု စည်းကမ်းချက်များ ဖတ်ရန်' : 'Read our website terms'}</a>
+          <h2 id="faq-heading" className="mt-4 text-3xl font-normal tracking-tight text-[#0B1220] sm:text-4xl">{my ? 'ပရောဂျက်တစ်ခု အောင်မြင်ဖို့ ရှင်းလင်းတဲ့ နားလည်မှုကနေ စတင်ပါတယ်' : 'Good projects start with clear expectations.'}</h2>
+          <p className="mt-4 text-sm leading-7 text-[#52606D] sm:text-base">{my ? 'နောက်တစ်ဆင့် စတင်နိုင်ဖို့ အထောက်အကူဖြစ်မယ့် လက်တွေ့ကျတဲ့ အဖြေတွေပါ။ သင့်ပရောဂျက်အတွက် အသေးစိတ်သိချင်ရင် ကျွန်တော်တို့ Team နဲ့ တိုက်ရိုက်ဆွေးနွေးနိုင်ပါတယ်။' : 'A few practical answers to help you take the next step. For details specific to your project, talk directly with our team.'}</p>
+          <Link href={localizedPath(locale, '/terms')} className="mt-5 inline-flex min-h-11 items-center text-sm font-semibold text-[#0284C7] underline underline-offset-4 transition-colors hover:text-[#0B1220]">{my ? 'Website အသုံးပြုမှု စည်းကမ်းချက်များ ဖတ်ရန်' : 'Read our website terms'}</Link>
         </div>
-        <div className="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
-          {localizedQuestions.map(({ question, answer }) => (
-            <details key={question} className="group py-2">
-              <summary className="flex min-h-16 list-none items-center justify-between gap-5 rounded-lg py-4 text-base font-semibold [&::-webkit-details-marker]:hidden">
-                {question}
-                <span aria-hidden="true" className="shrink-0 text-xl text-[var(--color-brand)] group-open:hidden">+</span>
-                <span aria-hidden="true" className="hidden shrink-0 text-xl text-[var(--color-brand)] group-open:block">−</span>
+        <div className="divide-y divide-[#D5E3EE] border-y border-[#D5E3EE] bg-white lg:col-span-7">
+          {localizedQuestions.map(({ question, answer }, idx) => (
+            <details key={question} className="group">
+              <summary className="flex min-h-16 list-none items-center justify-between gap-5 px-5 py-4 text-sm font-semibold text-[#0B1220] transition-colors hover:bg-[#F0F9FF] sm:text-base [&::-webkit-details-marker]:hidden">
+                <span className="flex items-baseline gap-3.5">
+                  <span className="font-mono text-xs font-semibold text-[#0284C7]">0{idx + 1}</span>
+                  <span>{question}</span>
+                </span>
+                <span aria-hidden="true" className="shrink-0 font-mono text-lg text-[#0284C7] group-open:hidden">+</span>
+                <span aria-hidden="true" className="hidden shrink-0 font-mono text-lg text-[#0B1220] group-open:block">−</span>
               </summary>
-              <p className="pb-5 pr-6 text-sm leading-7 text-[var(--color-muted)]">{answer}</p>
+              <p className="border-t border-[#E2E8F0] bg-[#F8FAFC] px-5 py-4 pl-12 text-sm leading-7 text-[#52606D]">{answer}</p>
             </details>
           ))}
         </div>

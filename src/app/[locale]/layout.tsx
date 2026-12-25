@@ -4,7 +4,7 @@ import {
   Padauk,
   Press_Start_2P,
   Silkscreen,
-  Space_Grotesk,
+  Source_Serif_4,
   VT323,
 } from 'next/font/google'
 import { notFound } from 'next/navigation'
@@ -27,9 +27,11 @@ const bodyFont = Manrope({
   variable: '--font-body',
 })
 
-const displayFont = Space_Grotesk({
+const displayFont = Source_Serif_4({
   subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
   variable: '--font-display',
+  display: 'swap',
 })
 
 const pixelArcadeFont = Press_Start_2P({
